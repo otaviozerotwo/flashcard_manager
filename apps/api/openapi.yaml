@@ -1,0 +1,35 @@
+openapi: 3.2.1
+info:
+  title: Flashcard Manager API
+  version: 0.1.0
+  description: API para gerenciar baralhos e flashcards.
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Ambiente local
+
+tags:
+  - name: Health
+    description: Verificação da API
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      operationId: getHealth
+      summary: Verifica se a API está disponível
+      responses:
+        "200":
+          description: A API está funcionando
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
