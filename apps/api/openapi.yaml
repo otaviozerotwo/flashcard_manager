@@ -10,7 +10,9 @@ servers:
 
 tags:
   - name: Health
-    description: Verificação da API
+    description: Verificação da disponibilidade da API
+  - name: Decks
+    description: Operações para consultar e criar baralhos
 
 paths:
   /health:
@@ -33,3 +35,145 @@ paths:
                     type: string
                     enum:
                       - ok
+
+  /decks:
+    get:
+      tags:
+        - Decks
+      operationId: listDecks
+      summary: Lista os baralhos
+      responses:
+        "200":
+          description: Lista de baralhos cadastrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deck"
+              example:
+                - id: 1
+                  name: Biologia celular
+                  description: Conceitos básicos de células
+                  createdAt: "2026-12-15T12:00:00.000Z"
+                - id: 2
+                  name: História
+                  description: null
+                  createdAt: "2026-12-14T09:30:00.000Z"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      tags:
+        - Decks
+      operationId: createDeck
+      summary: Cria um baralho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDeckRequest"
+            example:
+              name: Biologia celular
+              description: Conceitos básicos de células
+      responses:
+        "201":
+          description: Baralho criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deck"
+              example:
+                id: 1
+                name: Biologia celular
+                description: Conceitos básicos de células
+                createdAt: "2026-12-15T12:00:00.000Z"
+        "400":
+          description: Corpo da requisição inválido ou dados fora das regras de validação
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Invalid data from deck.
+                details:
+                  name: The name is required.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+  schemas:
+    CreateDeckRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: "\\S"
+          description: O valor é aparado antes da validação; o nome resultante deve ter de 1 a 120 caracteres.
+          example: Biologia celular
+        description:
+          oneOf:
+            - type: string
+            - type: "null"
+          description: Opcional. O texto é aparado e deve ter até 1000 caracteres; um valor vazio ou só com espaços é normalizado para null.
+          example: Conceitos básicos de células
+
+    Deck:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - createdAt
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          description: Identificador gerado pelo banco de dados.
+          example: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: "\\S"
+          example: Biologia celular
+        description:
+          oneOf:
+            - type: string
+              maxLength: 1000
+            - type: "null"
+          example: Conceitos básicos de células
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Data e hora de criação em formato ISO 8601.
+          example: "2026-12-15T12:00:00.000Z"
+
+    ApiError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Mensagem resumida do erro.
+        details:
+          type: object
+          description: Mensagens de validação associadas aos campos, quando disponíveis.
+          additionalProperties:
+            type: string
+
+  responses:
+    InternalServerError:
+      description: Erro interno ao processar a requisição
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: Internal server error
