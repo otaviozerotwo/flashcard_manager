@@ -1,0 +1,49 @@
+const FLASHCARD_COLUMNS = `
+  id,
+  front,
+  back,
+  created_at AS "createdAt",
+  deck_id AS "deckId"
+`;
+
+export function createFlashcardRepository({ pool }) {
+  return {
+    async create({ front, back, deckId }) {
+      const { rows } = await pool.query(
+        `
+          INSERT INTO flashcards (front, back, deck_id)
+          VALUES ($1, $2, $3)
+          RETURNING ${FLASHCARD_COLUMNS}
+        `,
+        [front, back, deckId]
+      );
+
+      return rows[0];
+    },
+
+    async findById({ id }) {
+      const { rows } = await pool.query(
+        `
+          SELECT ${FLASHCARD_COLUMNS}
+          FROM flashcards
+          WHERE id = $1
+        `,
+        [id]
+      );
+
+      return rows[0] ?? null;
+    },
+
+    async findAll() {
+      const { rows } = await pool.query(
+        `
+          SELECT ${FLASHCARD_COLUMNS}
+          FROM flashcards
+          ORDER BY created_at DESC, id DESC
+        `
+      );
+
+      return rows;
+    },
+  };
+}

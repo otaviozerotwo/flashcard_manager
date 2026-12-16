@@ -10,7 +10,7 @@ function validateCreateDeckInput(input) {
   const name = typeof input.name === 'string' ? input.name.trim() : '';
 
   if (!name) {
-    errors.name = 'The name is required.';
+    errors.name = 'name is required.';
   } else if (name.length > 120) {
     errors.name = 'The name must have a maximum of 120 characters.' 
   }
