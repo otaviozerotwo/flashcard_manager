@@ -41,6 +41,37 @@ test('create uses a parameterized INSERT and returns the inserted row', async ()
   assert.equal(calls[0].text.includes(deck.name), false);
 });
 
+test('findById uses a parameterized id and returns the matching deck', async () => {
+  const deck = {
+    id: 7,
+    name: 'Biology',
+    description: 'Cell basics',
+    createdAt: new Date('2026-12-15T12:00:00.000Z'),
+  };
+  const { pool, calls } = createPool([deck]);
+  const repository = createDeckRepository({ pool });
+
+  const result = await repository.findById({ id: deck.id });
+
+  assert.equal(result, deck);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].text, /SELECT[\s\S]+FROM decks/i);
+  assert.match(calls[0].text, /WHERE id = \$1/i);
+  assert.deepEqual(calls[0].values, [deck.id]);
+  assert.equal(calls[0].text.includes(String(deck.id)), false);
+});
+
+test('findById returns null when no deck matches the id', async () => {
+  const { pool, calls } = createPool([]);
+  const repository = createDeckRepository({ pool });
+
+  const result = await repository.findById({ id: 999 });
+
+  assert.equal(result, null);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].values, [999]);
+});
+
 test('findAll returns rows ordered by creation time and id descending', async () => {
   const decks = [
     { id: 2, name: 'History', description: null },

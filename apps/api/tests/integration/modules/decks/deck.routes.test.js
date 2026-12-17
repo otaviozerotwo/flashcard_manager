@@ -106,6 +106,6 @@ test('POST returns a validation error for an invalid deck', async (t) => {
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), {
     error: 'Invalid data from deck.',
-    details: { name: 'The name is required.' },
+    details: { name: 'name is required.' },
   });
 });
