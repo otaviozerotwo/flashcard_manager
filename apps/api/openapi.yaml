@@ -12,7 +12,9 @@ tags:
   - name: Health
     description: Verificação da disponibilidade da API
   - name: Decks
-    description: Operações para consultar e criar baralhos
+    description: Operações para listar, consultar e criar baralhos
+  - name: Flashcards
+    description: Operações para listar, consultar e criar flashcards
 
 paths:
   /health:
@@ -42,6 +44,7 @@ paths:
         - Decks
       operationId: listDecks
       summary: Lista os baralhos
+      description: Retorna todos os baralhos, ordenados do mais recente para o mais antigo.
       responses:
         "200":
           description: Lista de baralhos cadastrados
@@ -102,7 +105,181 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
 
+  /decks/{id}:
+    get:
+      tags:
+        - Decks
+      operationId: getDeckById
+      summary: Consulta um baralho pelo ID
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Baralho encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deck"
+              example:
+                id: 1
+                name: Biologia celular
+                description: Conceitos básicos de células
+                createdAt: "2026-12-15T12:00:00.000Z"
+        "400":
+          description: ID inválido; deve ser um inteiro positivo dentro do limite do PostgreSQL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Invalid id for deck.
+                details:
+                  id: id must be a positive integer.
+        "404":
+          description: Baralho não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Deck not found.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /flashcards:
+    get:
+      tags:
+        - Flashcards
+      operationId: listFlashcards
+      summary: Lista os flashcards
+      description: Retorna todos os flashcards, ordenados do mais recente para o mais antigo.
+      responses:
+        "200":
+          description: Lista de flashcards cadastrados; pode estar vazia
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Flashcard"
+              example:
+                - id: 3
+                  front: O que é uma célula?
+                  back: A unidade estrutural e funcional básica dos seres vivos.
+                  deckId: 1
+                  createdAt: "2026-12-17T10:00:00.000Z"
+                - id: 2
+                  front: O que é um tecido?
+                  back: Um conjunto de células com estrutura e função semelhantes.
+                  deckId: 1
+                  createdAt: "2026-12-16T10:00:00.000Z"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      tags:
+        - Flashcards
+      operationId: createFlashcard
+      summary: Cria um flashcard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlashcardRequest"
+            example:
+              front: O que é uma célula?
+              back: A unidade estrutural e funcional básica dos seres vivos.
+              deckId: 1
+      responses:
+        "201":
+          description: Flashcard criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+              example:
+                id: 3
+                front: O que é uma célula?
+                back: A unidade estrutural e funcional básica dos seres vivos.
+                deckId: 1
+                createdAt: "2026-12-17T10:00:00.000Z"
+        "400":
+          description: Corpo da requisição inválido ou dados fora das regras de validação
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Invalid data from flashcard.
+                details:
+                  front: front is required.
+        "404":
+          description: O baralho informado em deckId não existe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Deck not found.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /flashcards/{id}:
+    get:
+      tags:
+        - Flashcards
+      operationId: getFlashcardById
+      summary: Consulta um flashcard pelo ID
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "200":
+          description: Flashcard encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+              example:
+                id: 3
+                front: O que é uma célula?
+                back: A unidade estrutural e funcional básica dos seres vivos.
+                deckId: 1
+                createdAt: "2026-12-17T10:00:00.000Z"
+        "400":
+          description: ID inválido; deve ser um inteiro positivo dentro do limite do PostgreSQL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Invalid id for flashcard.
+                details:
+                  id: id must be a positive integer.
+        "404":
+          description: Flashcard não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Flashcard not found.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
 components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: Identificador inteiro positivo gerado pelo banco de dados.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
+      example: 1
+
   schemas:
     CreateDeckRequest:
       type: object
@@ -153,6 +330,68 @@ components:
           readOnly: true
           description: Data e hora de criação em formato ISO 8601.
           example: "2026-12-15T12:00:00.000Z"
+
+    CreateFlashcardRequest:
+      type: object
+      required:
+        - front
+        - back
+        - deckId
+      properties:
+        front:
+          type: string
+          minLength: 1
+          pattern: "\\S"
+          description: Frente do cartão. O valor é aparado e não pode ficar vazio ou conter apenas espaços.
+          example: O que é uma célula?
+        back:
+          type: string
+          minLength: 1
+          pattern: "\\S"
+          description: Verso do cartão. O valor é aparado e não pode ficar vazio ou conter apenas espaços.
+          example: A unidade estrutural e funcional básica dos seres vivos.
+        deckId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: ID de um baralho existente.
+          example: 1
+
+    Flashcard:
+      type: object
+      required:
+        - id
+        - front
+        - back
+        - deckId
+        - createdAt
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          description: Identificador gerado pelo banco de dados.
+          example: 3
+        front:
+          type: string
+          minLength: 1
+          description: Texto da frente do cartão.
+          example: O que é uma célula?
+        back:
+          type: string
+          minLength: 1
+          description: Texto do verso do cartão.
+          example: A unidade estrutural e funcional básica dos seres vivos.
+        deckId:
+          type: integer
+          minimum: 1
+          description: ID do baralho ao qual o cartão pertence.
+          example: 1
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Data e hora de criação em formato ISO 8601.
+          example: "2026-12-17T10:00:00.000Z"
 
     ApiError:
       type: object
