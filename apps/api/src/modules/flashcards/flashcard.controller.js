@@ -30,7 +30,7 @@ export function createFlashcardController({ flashcardService }) {
 
         return res.status(400).json({
           error: 'Invalid id for flashcard.',
-          details: result.errrors,
+          details: result.errors,
         });
       }
 

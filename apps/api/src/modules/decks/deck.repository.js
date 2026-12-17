@@ -20,6 +20,19 @@ export function createDeckRepository({ pool }) {
       return rows[0];
     },
 
+    async findById({ id }) {
+      const { rows } = await pool.query(
+        `
+          SELECT ${DECK_COLUMNS}
+          FROM decks
+          WHERE id = $1
+        `,
+        [id]
+      );
+
+      return rows[0] ?? null;
+    },
+
     async findAll() {
       const { rows } = await pool.query(
         `

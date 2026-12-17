@@ -5,6 +5,7 @@ export function createDeckRoutes({ deckController }) {
 
   router.get('/', deckController.list);
   router.post('/', deckController.create);
+  router.get('/:id', deckController.findById);
 
   return router;
 }

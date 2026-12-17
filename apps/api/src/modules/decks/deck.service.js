@@ -1,3 +1,5 @@
+const MAX_POSTGRES_INTEGER = 2147483647;
+
 function validateCreateDeckInput(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return {
@@ -39,6 +41,26 @@ function validateCreateDeckInput(input) {
   };
 }
 
+function validateDeckId(idInput) {
+  const id =
+    typeof idInput === 'string' && /^\d+$/.test(idInput)
+      ? Number(idInput)
+      : idInput;
+
+  if (
+    !Number.isInteger(id) ||
+    id <= 0 ||
+    id > MAX_POSTGRES_INTEGER
+  ) {
+    return {
+      ok: false,
+      errors: { id: 'id must be a positive integer.' },
+    };
+  }
+
+  return { ok: true, value: id };
+}
+
 export function createDeckService({ deckRepository }) {
   return {
     async create(input) {
@@ -55,6 +77,24 @@ export function createDeckService({ deckRepository }) {
 
     list() {
       return deckRepository.findAll();
+    },
+
+    async findById(input) {
+      const validation = validateDeckId(input);
+
+      if (!validation.ok) {
+        return validation;
+      }
+
+      const deck = await deckRepository.findById({
+        id: validation.value,
+      });
+
+      if (!deck) {
+        return { ok: false, notFound: true };
+      }
+
+      return { ok: true, data: deck };
     },
   };
 }
