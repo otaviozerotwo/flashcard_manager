@@ -61,6 +61,23 @@ function validateDeckId(idInput) {
   return { ok: true, value: id };
 }
 
+function validateUpdateDeckInput(input) {
+  const validation = validateCreateDeckInput(input);
+
+  if (!validation.ok) {
+    return validation;
+  }
+
+  if (!Object.hasOwn(input, 'description')) {
+    return {
+      ok: false,
+      errors: { description: 'description is required' },
+    };
+  }
+
+  return validation;
+}
+
 export function createDeckService({ deckRepository }) {
   return {
     async create(input) {
@@ -96,5 +113,45 @@ export function createDeckService({ deckRepository }) {
 
       return { ok: true, data: deck };
     },
+
+    async update(idInput, input) {
+      const idValidation = validateDeckId(idInput);
+
+      if (!idValidation.ok) {
+        return idValidation;
+      }
+      const validation = validateUpdateDeckInput(input);
+
+      if (!validation.ok) {
+        return validation;
+      }
+
+      const updatedDeck = await deckRepository.update({ 
+        ...validation.value, 
+        id: idValidation.value, 
+      });
+
+      if (!updatedDeck) {
+        return { ok: false, notFound: true };
+      }
+
+      return { ok: true, data: updatedDeck };
+    },
+
+    async delete(idInput) {
+      const idValidation = validateDeckId(idInput);
+
+      if (!idValidation.ok) {
+        return idValidation;
+      }
+
+      const deletedDeck = await deckRepository.delete({ id: idValidation.value });
+
+      if (!deletedDeck) {
+        return { ok: false, notFound: true };
+      }
+
+      return { ok: true, data: deletedDeck };
+    }
   };
 }

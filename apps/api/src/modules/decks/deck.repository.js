@@ -2,7 +2,8 @@ const DECK_COLUMNS = `
   id,
   name,
   description,
-  created_at AS "createdAt"
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"
 `;
 
 export function createDeckRepository({ pool }) {
@@ -38,11 +39,40 @@ export function createDeckRepository({ pool }) {
         `
           SELECT ${DECK_COLUMNS}
           FROM decks
-          ORDER BY created_at DESC, id DESC
+          ORDER BY updated_at DESC, id DESC
         `
       );
 
       return rows;
+    },
+
+    async update({ name, description, id }) {
+      const { rows } = await pool.query(
+        `
+          UPDATE decks
+          SET name = $1,
+            description = $2,
+            updated_at = now()
+          WHERE id = $3
+          RETURNING ${DECK_COLUMNS}
+        `,
+        [name, description, id]
+      );
+
+      return rows[0] ?? null;
+    },
+
+    async delete({ id }) {
+      const { rows } = await pool.query(
+        `
+          DELETE FROM decks
+          WHERE id = $1
+          RETURNING id
+        `,
+        [id]
+      );
+
+      return rows[0] ?? null;
     },
   };
 }

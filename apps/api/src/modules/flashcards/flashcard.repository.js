@@ -3,7 +3,8 @@ const FLASHCARD_COLUMNS = `
   front,
   back,
   created_at AS "createdAt",
-  deck_id AS "deckId"
+  deck_id AS "deckId",
+  updated_at AS "updatedAt"
 `;
 
 export function createFlashcardRepository({ pool }) {
@@ -39,7 +40,7 @@ export function createFlashcardRepository({ pool }) {
         `
           SELECT ${FLASHCARD_COLUMNS}
           FROM flashcards
-          ORDER BY created_at DESC, id DESC
+          ORDER BY updated_at DESC, id DESC
         `
       );
 
