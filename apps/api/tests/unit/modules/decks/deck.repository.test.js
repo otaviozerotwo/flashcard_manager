@@ -72,7 +72,7 @@ test('findById returns null when no deck matches the id', async () => {
   assert.deepEqual(calls[0].values, [999]);
 });
 
-test('findAll returns rows ordered by creation time and id descending', async () => {
+test('findAll returns rows ordered by update time and id descending', async () => {
   const decks = [
     { id: 2, name: 'History', description: null },
     { id: 1, name: 'Biology', description: 'Cell basics' },
@@ -100,4 +100,78 @@ test('repository propagates database errors', async () => {
   });
 
   await assert.rejects(repository.findAll(), (error) => error === databaseError);
+});
+
+test('update uses parameterized values, updates the timestamp, and returns the updated deck', async () => {
+  const deck = {
+    id: 3,
+    name: 'JavaScript B\u00e1sico',
+    description: 'Conceitos e tecnologias relacionadas ao JavaScript b\u00e1sico',
+    createdAt: new Date('2026-12-15T12:00:00.000Z'),
+    updatedAt: new Date('2026-12-18T12:00:00.000Z'),
+  };
+  const { pool, calls } = createPool([deck]);
+  const repository = createDeckRepository({ pool });
+
+  const result = await repository.update({
+    name: deck.name,
+    description: deck.description,
+    id: deck.id,
+  });
+
+  assert.equal(result, deck);
+  assert.equal(calls.length, 1);
+  const query = calls[0].text.replace(/\s+/g, ' ').trim();
+  assert.equal(
+    query,
+    'UPDATE decks SET name = $1, description = $2, updated_at = now() WHERE id = $3 RETURNING id, name, description, created_at AS "createdAt", updated_at AS "updatedAt"'
+  );
+  assert.deepEqual(calls[0].values, [deck.name, deck.description, deck.id]);
+  assert.equal(calls[0].text.includes(deck.name), false);
+  assert.equal(calls[0].text.includes(deck.description), false);
+});
+
+test('update returns null when no deck matches the id', async () => {
+  const input = {
+    name: 'JavaScript B\u00e1sico',
+    description: 'Conceitos e tecnologias relacionadas ao JavaScript b\u00e1sico',
+    id: 999,
+  };
+  const { pool, calls } = createPool([]);
+  const repository = createDeckRepository({ pool });
+
+  const result = await repository.update(input);
+
+  assert.equal(result, null);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].text, /WHERE id = \$3/i);
+  assert.deepEqual(calls[0].values, [input.name, input.description, input.id]);
+});
+
+test('delete removes a deck by parameterized id and returns the deleted id', async () => {
+  const deletedDeck = { id: 42 };
+  const { pool, calls } = createPool([deletedDeck]);
+  const repository = createDeckRepository({ pool });
+
+  const result = await repository.delete({ id: deletedDeck.id });
+
+  assert.deepEqual(result, deletedDeck);
+  assert.equal(calls.length, 1);
+  const query = calls[0].text.replace(/\s+/g, ' ').trim();
+  assert.equal(query, 'DELETE FROM decks WHERE id = $1 RETURNING id');
+  assert.deepEqual(calls[0].values, [deletedDeck.id]);
+});
+
+test('delete returns null when no deck matches the id', async () => {
+  const id = 999;
+  const { pool, calls } = createPool([]);
+  const repository = createDeckRepository({ pool });
+
+  const result = await repository.delete({ id });
+
+  assert.equal(result, null);
+  assert.equal(calls.length, 1);
+  const query = calls[0].text.replace(/\s+/g, ' ').trim();
+  assert.equal(query, 'DELETE FROM decks WHERE id = $1 RETURNING id');
+  assert.deepEqual(calls[0].values, [id]);
 });
