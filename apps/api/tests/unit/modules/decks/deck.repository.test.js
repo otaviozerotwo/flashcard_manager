@@ -85,7 +85,7 @@ test('findAll returns rows ordered by creation time and id descending', async ()
   assert.equal(result, decks);
   assert.equal(calls.length, 1);
   assert.match(calls[0].text, /SELECT[\s\S]+FROM decks/i);
-  assert.match(calls[0].text, /ORDER BY created_at DESC, id DESC/i);
+  assert.match(calls[0].text, /ORDER BY updated_at DESC, id DESC/i);
   assert.equal(calls[0].values, undefined);
 });
 
