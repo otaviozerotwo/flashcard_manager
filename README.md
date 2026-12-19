@@ -55,6 +55,8 @@ flowchart LR
 
 Veja o [diagrama detalhado da arquitetura](docs/arquitetura-inicial.md).
 
+O caminho de uma requisição e resposta pelas camadas da API está no [diagrama do fluxo da API](docs/fluxo-requisicao-api.md).
+
 ## Estrutura do repositório
 
 ```text
