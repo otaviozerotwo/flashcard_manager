@@ -12,9 +12,9 @@ tags:
   - name: Health
     description: Verificação da disponibilidade da API
   - name: Decks
-    description: Operações para listar, consultar e criar baralhos
+    description: Operações CRUD para baralhos
   - name: Flashcards
-    description: Operações para listar, consultar e criar flashcards
+    description: Operações CRUD para flashcards
 
 paths:
   /health:
@@ -59,10 +59,12 @@ paths:
                   name: Biologia celular
                   description: Conceitos básicos de células
                   createdAt: "2026-12-15T12:00:00.000Z"
+                  updatedAt: "2026-12-15T12:00:00.000Z"
                 - id: 2
                   name: História
                   description: null
                   createdAt: "2026-12-14T09:30:00.000Z"
+                  updatedAt: "2026-12-14T09:30:00.000Z"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -92,6 +94,7 @@ paths:
                 name: Biologia celular
                 description: Conceitos básicos de células
                 createdAt: "2026-12-15T12:00:00.000Z"
+                updatedAt: "2026-12-15T12:00:00.000Z"
         "400":
           description: Corpo da requisição inválido ou dados fora das regras de validação
           content:
@@ -125,8 +128,97 @@ paths:
                 name: Biologia celular
                 description: Conceitos básicos de células
                 createdAt: "2026-12-15T12:00:00.000Z"
+                updatedAt: "2026-12-15T12:00:00.000Z"
         "400":
           description: ID inválido; deve ser um inteiro positivo dentro do limite do PostgreSQL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Invalid id for deck.
+                details:
+                  id: id must be a positive integer.
+        "404":
+          description: Baralho não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Deck not found.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    put:
+      tags:
+        - Decks
+      operationId: updateDeck
+      summary: Atualiza um baralho
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDeckRequest"
+            example:
+              name: Química
+              description: Estrutura atômica
+      responses:
+        "200":
+          description: Baralho atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deck"
+              example:
+                id: 1
+                name: Química
+                description: Estrutura atômica
+                createdAt: "2026-12-15T12:00:00.000Z"
+                updatedAt: "2026-12-16T12:00:00.000Z"
+        "400":
+          description: ID ou corpo da requisição inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              examples:
+                invalidId:
+                  value:
+                    error: Invalid id for deck.
+                    details:
+                      id: id must be a positive integer.
+                invalidData:
+                  value:
+                    error: Invalid data for deck update.
+                    details:
+                      description: description is required
+        "404":
+          description: Baralho não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Deck not found.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      tags:
+        - Decks
+      operationId: deleteDeck
+      summary: Exclui um baralho
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "204":
+          description: Baralho excluído
+        "400":
+          description: ID inválido
           content:
             application/json:
               schema:
@@ -168,11 +260,13 @@ paths:
                   back: A unidade estrutural e funcional básica dos seres vivos.
                   deckId: 1
                   createdAt: "2026-12-17T10:00:00.000Z"
+                  updatedAt: "2026-12-17T10:00:00.000Z"
                 - id: 2
                   front: O que é um tecido?
                   back: Um conjunto de células com estrutura e função semelhantes.
                   deckId: 1
                   createdAt: "2026-12-16T10:00:00.000Z"
+                  updatedAt: "2026-12-16T10:00:00.000Z"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
@@ -204,6 +298,7 @@ paths:
                 back: A unidade estrutural e funcional básica dos seres vivos.
                 deckId: 1
                 createdAt: "2026-12-17T10:00:00.000Z"
+                updatedAt: "2026-12-17T10:00:00.000Z"
         "400":
           description: Corpo da requisição inválido ou dados fora das regras de validação
           content:
@@ -246,8 +341,104 @@ paths:
                 back: A unidade estrutural e funcional básica dos seres vivos.
                 deckId: 1
                 createdAt: "2026-12-17T10:00:00.000Z"
+                updatedAt: "2026-12-17T10:00:00.000Z"
         "400":
           description: ID inválido; deve ser um inteiro positivo dentro do limite do PostgreSQL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Invalid id for flashcard.
+                details:
+                  id: id must be a positive integer.
+        "404":
+          description: Flashcard não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                error: Flashcard not found.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    put:
+      tags:
+        - Flashcards
+      operationId: updateFlashcard
+      summary: Atualiza um flashcard
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFlashcardRequest"
+            example:
+              front: O que é uma célula?
+              back: A unidade estrutural e funcional básica dos seres vivos.
+              deckId: 1
+      responses:
+        "200":
+          description: Flashcard atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+              example:
+                id: 3
+                front: O que é uma célula?
+                back: A unidade estrutural e funcional básica dos seres vivos.
+                deckId: 1
+                createdAt: "2026-12-17T10:00:00.000Z"
+                updatedAt: "2026-12-18T10:00:00.000Z"
+        "400":
+          description: ID ou corpo da requisição inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              examples:
+                invalidId:
+                  value:
+                    error: Invalid id for flashcard.
+                    details:
+                      id: id must be a positive integer.
+                invalidData:
+                  value:
+                    error: Invalid data for flashcard update.
+                    details:
+                      front: front is required.
+        "404":
+          description: Flashcard ou baralho informado não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              examples:
+                flashcardNotFound:
+                  value:
+                    error: Flashcard not found.
+                deckNotFound:
+                  value:
+                    error: Deck not found.
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      tags:
+        - Flashcards
+      operationId: deleteFlashcard
+      summary: Exclui um flashcard
+      parameters:
+        - $ref: "#/components/parameters/ResourceId"
+      responses:
+        "204":
+          description: Flashcard excluído
+        "400":
+          description: ID inválido
           content:
             application/json:
               schema:
@@ -289,15 +480,38 @@ components:
         name:
           type: string
           minLength: 1
+          maxLength: 120
           pattern: "\\S"
           description: O valor é aparado antes da validação; o nome resultante deve ter de 1 a 120 caracteres.
           example: Biologia celular
         description:
           oneOf:
             - type: string
+              maxLength: 1000
             - type: "null"
           description: Opcional. O texto é aparado e deve ter até 1000 caracteres; um valor vazio ou só com espaços é normalizado para null.
           example: Conceitos básicos de células
+
+    UpdateDeckRequest:
+      type: object
+      required:
+        - name
+        - description
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: "\\S"
+          description: O valor é aparado e deve ter de 1 a 120 caracteres.
+          example: Química
+        description:
+          oneOf:
+            - type: string
+              maxLength: 1000
+            - type: "null"
+          description: Obrigatória no update; aceita null. O texto é aparado e valores vazios são normalizados para null.
+          example: Estrutura atômica
 
     Deck:
       type: object
@@ -306,6 +520,7 @@ components:
         - name
         - description
         - createdAt
+        - updatedAt
       properties:
         id:
           type: integer
@@ -330,6 +545,12 @@ components:
           readOnly: true
           description: Data e hora de criação em formato ISO 8601.
           example: "2026-12-15T12:00:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Data e hora da última atualização em formato ISO 8601.
+          example: "2026-12-16T12:00:00.000Z"
 
     CreateFlashcardRequest:
       type: object
@@ -357,6 +578,32 @@ components:
           description: ID de um baralho existente.
           example: 1
 
+    UpdateFlashcardRequest:
+      type: object
+      required:
+        - front
+        - back
+        - deckId
+      properties:
+        front:
+          type: string
+          minLength: 1
+          pattern: "\\S"
+          description: Frente do cartão; o valor é aparado e não pode ficar vazio.
+          example: O que é uma célula?
+        back:
+          type: string
+          minLength: 1
+          pattern: "\\S"
+          description: Verso do cartão; o valor é aparado e não pode ficar vazio.
+          example: A unidade estrutural e funcional básica dos seres vivos.
+        deckId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: ID de um baralho existente.
+          example: 1
+
     Flashcard:
       type: object
       required:
@@ -365,6 +612,7 @@ components:
         - back
         - deckId
         - createdAt
+        - updatedAt
       properties:
         id:
           type: integer
@@ -392,6 +640,12 @@ components:
           readOnly: true
           description: Data e hora de criação em formato ISO 8601.
           example: "2026-12-17T10:00:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Data e hora da última atualização em formato ISO 8601.
+          example: "2026-12-18T10:00:00.000Z"
 
     ApiError:
       type: object

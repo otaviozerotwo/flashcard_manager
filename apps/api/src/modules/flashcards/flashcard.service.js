@@ -125,7 +125,7 @@ export function createFlashcardService({ flashcardRepository }) {
     async delete(idInput) {
       const idValidation = validateFlashcardId(idInput);
 
-      if (!idValidation) {
+      if (!idValidation.ok) {
         return idValidation;
       }
 
