@@ -36,5 +36,45 @@ export function createFlashcardController({ flashcardService }) {
 
       return res.status(200).json(result.data);
     },
+
+    async update(req, res) {
+      const { id } = req.params;
+      const result = await flashcardService.update(id, req.body);
+
+      if (!result.ok) {
+        if (result.notFound) {
+          return res.status(404).json({ error: 'Flashcard not found.' });
+        }
+
+        const error = Object.hasOwn(result.errors ?? {}, 'id')
+          ? 'Invalid id for flashcard.'
+          : 'Invalid data for flashcard update.'
+
+        return res.status(400).json({
+          error,
+          details: result.errors,
+        });
+      }
+
+      return res.status(200).json(result.data);
+    },
+
+    async delete(req, res) {
+      const { id } = req.params;
+      const result = await flashcardService.delete(id);
+
+      if (!result.ok) {
+        if (result.notFound) {
+          return res.status(404).json({ error: 'Flashcard not found.' });
+        }
+
+        return res.status(400).json({
+          error: 'Invalid id for flashcard.',
+          details: result.errors,
+        });
+      }
+
+      return res.status(204).json(result.data);
+    },
   };
 }

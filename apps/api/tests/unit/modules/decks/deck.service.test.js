@@ -3,23 +3,46 @@ import { test } from 'node:test';
 
 import { createDeckService } from '../../../../src/modules/decks/deck.service.js';
 
-function createService({ deck = { id: 1, name: 'Biology', description: null } } = {}) {
-  const createCalls = [];
+function createService({ 
+  deck = { id: 1, name: 'Biology', description: null },
+  findByIdResult = deck,
+  updateResult = deck,
+  deleteResult = { id: deck.id },
+} = {}) {
+  const calls = {
+    create: [],
+    findById: [],
+    update: [],
+    delete: [],
+  };
   const listedDecks = [deck];
 
   const deckRepository = {
     async create(input) {
-      createCalls.push(input);
+      calls.create.push(input);
       return deck;
+    },
+    async findById(input) {
+      calls.findById.push(input);
+      return findByIdResult;
     },
     async findAll() {
       return listedDecks;
+    },
+    async update(input) {
+      calls.update.push(input);
+      return updateResult;
+    },
+    async delete(input) {
+      calls.delete.push(input);
+      return deleteResult;
     },
   };
 
   return {
     service: createDeckService({ deckRepository }),
-    createCalls,
+    calls,
+    createCalls: calls.create,
     listedDecks,
   };
 }
@@ -132,6 +155,181 @@ test('create propagates repository errors', async () => {
 
   await assert.rejects(
     service.create({ name: 'Biology' }),
+    (error) => error === databaseError
+  );
+});
+
+test('update trims and normalizes input before calling the repository', async () => {
+  const updatedDeck = {
+    id: 1,
+    name: 'Biology',
+    description: 'Cell basics',
+    createdAt: new Date('2026-12-15T12:00:00.000Z'),
+    updatedAt: new Date('2026-12-15T12:00:00.000Z'),
+  };
+  const updateCalls = [];
+  
+  const service = createDeckService({
+    deckRepository: {
+      async update(input) {
+        updateCalls.push(input);
+        return updatedDeck;
+      },
+    },
+  });
+
+  const result = await service.update('1', {
+    name: ' Biology ',
+    description: ' Cell basics ',
+  });
+
+  assert.deepEqual(result, { ok: true, data: updatedDeck });
+  assert.deepEqual(updateCalls, [
+    { name: 'Biology', description: 'Cell basics', id: 1 },
+  ]);
+});
+
+test('update accepts a null description when the property is present', async () => {
+  const { service, calls } = createService();
+
+  const result = await service.update(1, {
+    name: '  Biology  ',
+    description: null,
+  });
+
+  assert.deepEqual(result, {
+    ok: true,
+    data: { id: 1, name: 'Biology', description: null },
+  });
+  assert.deepEqual(calls.update, [
+    { name: 'Biology', description: null, id: 1 },
+  ]);
+});
+
+test('update rejects invalid ids without calling the repository', async (t) => {
+  const invalidIds = [undefined, null, 0, -1, 1.5, 'abc', '2147483648'];
+
+  for (const id of invalidIds) {
+    await t.test(String(id), async () => {
+      const { service, calls } = createService();
+
+      const result = await service.update(id, {
+        name: 'Biology',
+        description: null,
+      });
+
+      assert.deepEqual(result, {
+        ok: false,
+        errors: { id: 'id must be a positive integer.' },
+      });
+      assert.equal(calls.update.length, 0);
+    });
+  }
+});
+
+test('update rejects invalid bodies without calling the repository', async () => {
+  const invalidInputs = [
+    { input: null, error: 'body' },
+    { input: { name: 'Biology' }, error: 'description' },
+    { input: { name: '   ', description: 'Cell basics' }, error: 'name' },
+    { input: { name: 'Biology', description: 42 }, error: 'description' },
+    {
+      input: { name: 'Biology', description: 'x'.repeat(1001) },
+      error: 'description',
+    },
+    { input: { name: 'x'.repeat(121), description: null }, error: 'name' },
+  ];
+
+  for (const { input, error } of invalidInputs) {
+    const { service, calls } = createService();
+
+    const result = await service.update(1, input);
+
+    assert.equal(result.ok, false);
+    assert.equal(typeof result.errors[error], 'string');
+    assert.equal(calls.update.length, 0);
+  }
+});
+
+test('update returns notFound when the repository has no matching deck', async () => {
+  const { service, calls } = createService({ updateResult: null });
+
+  const result = await service.update(1, {
+    name: 'Biology',
+    description: null,
+  });
+
+  assert.deepEqual(result, { ok: false, notFound: true });
+  assert.deepEqual(calls.update, [
+    { name: 'Biology', description: null, id: 1 },
+  ]);
+});
+
+test('update propagates repository errors', async () => {
+  const databaseError = new Error('Database unavailable');
+  const service = createDeckService({
+    deckRepository: {
+      async update() {
+        throw databaseError;
+      },
+    },
+  });
+
+  await assert.rejects(
+    service.update(1, { name: 'Biology', description: null }),
+    (error) => error === databaseError
+  );
+});
+
+test('delete returns the deleted deck from the repository', async () => {
+  const deletedDeck = { id: 1 };
+  const { service, calls } = createService({ deleteResult: deletedDeck });
+
+  const result = await service.delete('1');
+
+  assert.deepEqual(result, { ok: true, data: deletedDeck });
+  assert.deepEqual(calls.delete, [{ id: 1 }]);
+});
+
+test('delete rejects invalid ids without calling the repository', async (t) => {
+  const invalidIds = [undefined, null, 0, -1, 1.5, 'abc', '2147483648'];
+
+  for (const id of invalidIds) {
+    await t.test(String(id), async () => {
+      const { service, calls } = createService();
+
+      const result = await service.delete(id);
+
+      assert.deepEqual(result, {
+        ok: false,
+        errors: { id: 'id must be a positive integer.' },
+      });
+      assert.equal(calls.delete.length, 0);
+    });
+  }
+});
+
+test('delete returns notFound when the repository has no matching deck', async () => {
+  const { service, calls } = createService({ deleteResult: null });
+
+  const result = await service.delete(999);
+
+  assert.deepEqual(result, { ok: false, notFound: true });
+  assert.deepEqual(calls.delete, [{ id: 999 }]);
+});
+
+test('delete propagates repository errors', async () => {
+  const databaseError = new Error('Database unavailable');
+  const service = createDeckService({
+    deckRepository: {
+      async delete() {
+        throw databaseError;
+      },
+    },
+  });
+
+  await assert.rejects(
+    service.delete(1),
     (error) => error === databaseError
   );
 });

@@ -96,5 +96,46 @@ export function createFlashcardService({ flashcardRepository }) {
 
       return { ok: true, data: flashcard };
     },
+
+    async update(idInput, input) {
+      const idValidation = validateFlashcardId(idInput);
+
+      if (!idValidation.ok) {
+        return idValidation;
+      }
+
+      const validation = validateCreateFlashcardInput(input);
+
+      if (!validation.ok) {
+        return validation;
+      }
+
+      const updatedFlashcard = await flashcardRepository.update({
+        ...validation.value,
+        id: idValidation.value,
+      });
+
+      if(!updatedFlashcard) {
+        return { ok: false, notFound: true };
+      }
+
+      return { ok: true, data: updatedFlashcard };
+    },
+
+    async delete(idInput) {
+      const idValidation = validateFlashcardId(idInput);
+
+      if (!idValidation) {
+        return idValidation;
+      }
+
+      const deletedFlashcard = await flashcardRepository.delete({ id: idValidation.value });
+
+      if (!deletedFlashcard) {
+        return { ok: false, notFound: true };
+      }
+
+      return { ok: true, data: deletedFlashcard };
+    },
   };
 }

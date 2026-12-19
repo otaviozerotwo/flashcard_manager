@@ -46,5 +46,35 @@ export function createFlashcardRepository({ pool }) {
 
       return rows;
     },
+
+    async update({ id, front, back, deckId }) {
+      const { rows } = await pool.query(
+        `
+          UPDATE flashcards
+          SET front = $1,
+            back = $2,
+            deck_id = $3,
+            updated_at = now()
+          WHERE id = $4
+          RETURNING ${FLASHCARD_COLUMNS}
+        `,
+        [front, back, deckId, id]
+      );
+
+      return rows[0] ?? null;
+    },
+
+    async delete({ id }) {
+      const { rows } = await pool.query(
+        `
+          DELETE FROM flashcards
+          WHERE id = $1
+          RETURNING id
+        `,
+        [id]
+      );
+
+      return rows[0] ?? null;
+    },
   };
 }

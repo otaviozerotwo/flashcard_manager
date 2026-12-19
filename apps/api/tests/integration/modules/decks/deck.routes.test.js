@@ -14,11 +14,13 @@ function createInMemoryRepository() {
 
   return {
     async create({ name, description }) {
+      const createdAt = new Date('2026-12-15T12:00:00.000Z');
       const deck = {
         id: nextId++,
         name,
         description,
-        createdAt: new Date('2026-12-15T12:00:00.000Z'),
+        createdAt,
+        updatedAt: createdAt,
       };
 
       decks.unshift(deck);
@@ -27,6 +29,39 @@ function createInMemoryRepository() {
 
     async findAll() {
       return decks;
+    },
+
+    async findById({ id }) {
+      return decks.find((deck) => deck.id === id) ?? null;
+    },
+
+    async update({ name, description, id }) {
+      const deckIndex = decks.findIndex((deck) => deck.id === id);
+
+      if (deckIndex === -1) {
+        return null;
+      }
+
+      const updatedDeck = {
+        ...decks[deckIndex],
+        name,
+        description,
+        updatedAt: new Date('2026-12-16T12:00:00.000Z'),
+      };
+
+      decks[deckIndex] = updatedDeck;
+      return updatedDeck;
+    },
+
+    async delete({ id }) {
+      const deckIndex = decks.findIndex((deck) => deck.id === id);
+
+      if (deckIndex === -1) {
+        return null;
+      }
+
+      const [deletedDeck] = decks.splice(deckIndex, 1);
+      return { id: deletedDeck.id };
     },
   };
 }
@@ -43,6 +78,20 @@ function createApp() {
   app.use(errorHandler);
 
   return app;
+}
+
+async function createDeckThroughApi(baseUrl) {
+  const response = await fetch(baseUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Biology',
+      description: 'Cell basics',
+    }),
+  });
+
+  assert.equal(response.status, 201);
+  return response.json();
 }
 
 async function startServer(t, app) {
@@ -86,6 +135,7 @@ test('POST creates a deck and GET lists it through the HTTP routes', async (t) =
     name: 'Biology',
     description: 'Cell basics',
     createdAt: '2026-12-15T12:00:00.000Z',
+    updatedAt: '2026-12-15T12:00:00.000Z',
   });
 
   const listResponse = await fetch(baseUrl);
@@ -108,4 +158,116 @@ test('POST returns a validation error for an invalid deck', async (t) => {
     error: 'Invalid data from deck.',
     details: { name: 'name is required.' },
   });
+});
+
+test('PUT updates a deck through the HTTP routes', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+  const createdDeck = await createDeckThroughApi(baseUrl);
+
+  const updateResponse = await fetch(`${baseUrl}/${createdDeck.id}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      name: '  Chemistry  ',
+      description: '  Atomic structure  ',
+    }),
+  });
+
+  assert.equal(updateResponse.status, 200);
+  const updatedDeck = await updateResponse.json();
+  assert.deepEqual(updatedDeck, {
+    id: createdDeck.id,
+    name: 'Chemistry',
+    description: 'Atomic structure',
+    createdAt: '2026-12-15T12:00:00.000Z',
+    updatedAt: '2026-12-16T12:00:00.000Z',
+  });
+
+  const findResponse = await fetch(`${baseUrl}/${createdDeck.id}`);
+
+  assert.equal(findResponse.status, 200);
+  assert.deepEqual(await findResponse.json(), updatedDeck);
+});
+
+test('PUT returns a validation error for invalid update data', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+
+  const response = await fetch(`${baseUrl}/1`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: '   ', description: 'Cell basics' }),
+  });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: 'Invalid data for deck update.',
+    details: { name: 'name is required.' },
+  });
+});
+
+test('PUT returns an invalid-id error for a malformed id', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+
+  const response = await fetch(`${baseUrl}/abc`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Biology', description: null }),
+  });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: 'Invalid id for deck.',
+    details: { id: 'id must be a positive integer.' },
+  });
+});
+
+test('PUT returns 404 when the deck does not exist', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+
+  const response = await fetch(`${baseUrl}/999`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Biology', description: null }),
+  });
+
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: 'Deck not found.' });
+});
+
+test('DELETE removes a deck through the HTTP routes', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+  const createdDeck = await createDeckThroughApi(baseUrl);
+
+  const deleteResponse = await fetch(`${baseUrl}/${createdDeck.id}`, {
+    method: 'DELETE',
+  });
+
+  assert.equal(deleteResponse.status, 204);
+  assert.equal(await deleteResponse.text(), '');
+
+  const findResponse = await fetch(`${baseUrl}/${createdDeck.id}`);
+
+  assert.equal(findResponse.status, 404);
+  assert.deepEqual(await findResponse.json(), { error: 'Deck not found.' });
+});
+
+test('DELETE returns an invalid-id error for a malformed id', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+
+  const response = await fetch(`${baseUrl}/abc`, { method: 'DELETE' });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: 'Invalid id for deck.',
+    details: { id: 'id must be a positive integer.' },
+  });
+});
+
+test('DELETE returns 404 when the deck does not exist', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+
+  const response = await fetch(`${baseUrl}/999`, { method: 'DELETE' });
+
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: 'Deck not found.' });
 });
