@@ -1,0 +1,21 @@
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  width: 34px;
+  background-color: var(--action-primary);
+  color: var(--action-primary-contrast);
+  border-radius: 2px;
+  font-weight: bold;
+}
+
+.brand-name {
+  font-weight: 600;
+}

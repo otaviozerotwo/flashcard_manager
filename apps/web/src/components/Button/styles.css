@@ -1,0 +1,21 @@
+.button-container {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding-inline: 14.5px;
+  background-color: var(--action-primary);
+  color: var(--action-primary-contrast);
+  border: none;
+  border-radius: 2px;
+}
+
+.icon {
+  height: 19px;
+  font-weight: 500;
+}
+
+.text {
+  font-size: 12px;
+  font-weight: 600;
+}
