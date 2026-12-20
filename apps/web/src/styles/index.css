@@ -1,0 +1,30 @@
+@import './reset.css';
+
+:root {
+  --bg: #f2efe7;
+  --surface-default: #fbfaf7;
+  --text-primary: #22221f;
+  --text-secondary: #6c6a62;
+  --action-primary: #be432c;
+  --action-primary-contrast: #fff;
+  --border-color: #d7d1c5;
+  --radius-control: 2px;
+
+  --sans: Inter, sans-serif;
+
+  font-family: var(--sans);
+  color: var(--text-primary);
+  background: var(--bg);
+}
+
+.main-container {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+  padding-top: 22px;
+}
+
+@media (min-width: 768px) {
+  .main-container {
+    padding-top: 32px;
+  }
+}

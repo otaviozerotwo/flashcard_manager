@@ -1,21 +1,32 @@
 .button-container {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   height: 36px;
-  padding-inline: 14.5px;
+  width: 124px;
+  padding-inline: 12px;
   background-color: var(--action-primary);
   color: var(--action-primary-contrast);
   border: none;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
+  font: inherit;
+  cursor: pointer;
 }
 
-.icon {
+.button-icon {
   height: 19px;
   font-weight: 500;
 }
 
-.text {
+.button-label {
   font-size: 12px;
   font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .button-container {
+    height: 44px;
+    width: clamp(124px, 11.111vw, 160px);
+  }
 }

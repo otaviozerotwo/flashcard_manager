@@ -1,12 +1,10 @@
 import './styles.css';
 
-const Button = () => (
-  <>
-    <button className='button-container'>
-      <span className='icon'>+</span>
-      <span className='text'>Novo deck</span>
-    </button>
-  </>
+const Button = ({ text }) => (
+  <button className='button-container' type='button'>
+    <span className='button-icon' aria-hidden='true'>+</span>
+    <span className='button-label'>{text}</span>
+  </button>
 );
 
 export default Button;

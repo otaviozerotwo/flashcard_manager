@@ -17,5 +17,17 @@
 }
 
 .brand-name {
+  font-size: 12px;
   font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-name {
+    font-size: 13px;
+  }
 }
