@@ -1,9 +1,9 @@
-import Header from './components/Header';
+import Home from './pages/Home';
 
 const App = () => (
-  <div className='main-container'>
-    <Header />
-  </div>
+  <>
+    <Home />
+  </>
 );
 
 export default App;

@@ -7,7 +7,7 @@ const Header = () => (
   <header className='header'>
     <Brand />
     <Button label='Novo deck' />
-    <SearchField placeholder='Buscar por matéria ou deck' />
+    <SearchField placeholder='Buscar por tema ou deck' />
   </header>
 );
 

@@ -1,4 +1,5 @@
 @import './reset.css';
+@import './fonts.css';
 
 :root {
   --bg: #f2efe7;
@@ -11,6 +12,7 @@
   --radius-control: 2px;
 
   --sans: Inter, sans-serif;
+  --mono: 'IBM Plex Mono';
 
   font-family: var(--sans);
   color: var(--text-primary);
