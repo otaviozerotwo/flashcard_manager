@@ -1,0 +1,23 @@
+.resume {
+  display: flex;
+  justify-self: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 17px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+.divider {
+  display: flex;
+  height: 2px;
+  width: 2px;
+  background-color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .resume {
+    font-size: 13px;
+  }
+}

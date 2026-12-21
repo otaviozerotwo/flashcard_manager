@@ -1,3 +1,5 @@
+import './styles.css';
+
 const DeckOverview = ({ decks, flashcards }) => (
   <>
     <h1 className='title'>Seus decks</h1>
