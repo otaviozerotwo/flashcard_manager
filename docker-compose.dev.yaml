@@ -1,4 +1,20 @@
 services:
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile.dev
+    container_name: flashcards_manager_web
+    environment:
+      API_PROXY_TARGET: http://api:3000
+      VITE_USE_POLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./apps/web:/app
+      - web_node_modules:/app/node_modules
+    depends_on:
+      - api
+
   api:
     build:
       context: ./apps/api
@@ -35,3 +51,4 @@ services:
 
 volumes:
   postgres_data:
+  web_node_modules:
