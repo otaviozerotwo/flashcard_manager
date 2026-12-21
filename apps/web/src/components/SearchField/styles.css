@@ -17,6 +17,12 @@
   opacity: 1;
 }
 
+.search-field:focus {
+  border-color: var(--action-primary);
+  outline: 2px solid var(--action-primary);
+  outline-offset: 2px;
+}
+
 @media (min-width: 768px) {
   .search-field {
     height: 48px;
