@@ -6,8 +6,12 @@ import './styles.css';
 const Header = () => (
   <header className='header'>
     <Brand />
-    <Button label='Novo deck' />
-    <SearchField placeholder='Buscar por tema ou deck' />
+    <Button 
+      label='Novo deck'
+    />
+    <SearchField 
+      placeholder='Buscar por tema ou deck' 
+    />
   </header>
 );
 
