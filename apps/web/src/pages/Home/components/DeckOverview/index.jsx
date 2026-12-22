@@ -1,9 +1,10 @@
+import { formatTwoDigits } from '../../../../utils';
 import './styles.css';
 
 const DeckOverview = ({ deckCount, flashcardCount }) => {
   const formatCount = (count) =>
     Number.isInteger(count) && count >= 0
-      ? String(count).padStart(2, '0')
+      ? formatTwoDigits(count)
       : '_';
 
   return (

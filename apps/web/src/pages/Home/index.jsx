@@ -16,33 +16,38 @@ const Home = () => {
   useEffect(() => {
     let cancelled = false;
 
-    async function loadDecks() {
+    async function loadHomeData() {
       try {
-        const deckList = await listDecks();
+        const [deckList, flashcardList] = await Promise.all([
+          listDecks(),
+          listFlashcards(),
+        ]);
 
-        if (!cancelled) {
-          setDeckCount(deckList.length);
-          setDecks(deckList);
+        if (cancelled) return;
+
+        const countsByDeck = new Map();
+
+        for (const flashcard of flashcardList) {
+          countsByDeck.set(
+            flashcard.deckId,
+            (countsByDeck.get(flashcard.deckId) ?? 0) + 1
+          );
         }
+
+        setDecks(
+          deckList.map((deck) => ({
+            ...deck,
+            flashcardCount: countsByDeck.get(deck.id) ?? 0,
+          }))
+        );
+        setDeckCount(deckList.length);
+        setFlashcardCount(flashcardList.length);
       } catch (error) {
-        console.error('Unable to load the decks:', error);
+        console.error('Unable to load home data:', error);
       }
     }
 
-    async function loadFlashcards() {
-      try {
-        const flashcardList = await listFlashcards();
-
-        if (!cancelled) {
-          setFlashcardCount(flashcardList.length);
-        }
-      } catch (error) {
-        console.error('Unable to load the flashcards.', error);
-      }
-    }
-
-    loadDecks();
-    loadFlashcards();
+    loadHomeData();
 
     return () => {
       cancelled = true;
@@ -76,6 +81,7 @@ const Home = () => {
 
         <DeckLibrary 
           decks={filteredDecks}
+          flashcardCount={decks}
         />
       </main>
     </div>

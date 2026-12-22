@@ -1,3 +1,4 @@
+import { formatTwoDigits } from '../../../../utils';
 import './styles.css';
 
 const DeckLibrary = ({ decks }) => {
@@ -13,7 +14,7 @@ const DeckLibrary = ({ decks }) => {
           <li key={deck.id} className='deck-list-item'>
             <div className='deck-info'>
               <span className='deck-count'>
-                {String(index + 1).padStart(2, '0')}
+                {formatTwoDigits(index + 1)}
               </span>
               <div className='deck-name'>
                 <p>{deck.name}</p>
@@ -22,7 +23,9 @@ const DeckLibrary = ({ decks }) => {
             </div>
 
             <div className='flashcards-info'>
-              <span>24 FLASHCARDS</span>
+              <span>
+                {`${formatTwoDigits(deck.flashcardCount)} FLASHCARDS`}
+              </span>
               <img src="/assets/icons/open-deck-arrow.svg" alt="" />
             </div>
           </li>
