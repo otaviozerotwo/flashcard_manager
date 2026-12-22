@@ -10,6 +10,8 @@ import { listFlashcards } from '../../api/flashcards';
 const Home = () => {
   const [deckCount, setDeckCount] = useState(null);
   const [flashcardCount, setFlashcardCount] = useState(null);
+  const [decks, setDecks] = useState([]);
+  const [selectedSubject, setSelectedSubject] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -20,6 +22,7 @@ const Home = () => {
 
         if (!cancelled) {
           setDeckCount(deckList.length);
+          setDecks(deckList);
         }
       } catch (error) {
         console.error('Unable to load the decks:', error);
@@ -46,6 +49,15 @@ const Home = () => {
     };
   }, []);
 
+  const subjects = [...new Set(
+    decks.map((deck) => deck.subject).filter(Boolean)
+  )];
+
+  const filteredDecks =
+    selectedSubject === null
+      ? decks
+      : decks.filter((deck) => deck.subject === selectedSubject);
+
   return (
     <div className='main-container'>
       <Header />
@@ -56,9 +68,15 @@ const Home = () => {
           flashcardCount={flashcardCount}
         />
 
-        <DeckFilter />
+        <DeckFilter 
+          subjects={subjects}
+          selectedSubject={selectedSubject}
+          onSelectSubject={setSelectedSubject}
+        />
 
-        <DeckLibrary />
+        <DeckLibrary 
+          decks={filteredDecks}
+        />
       </main>
     </div>
   );
