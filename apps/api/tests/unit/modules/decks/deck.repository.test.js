@@ -23,6 +23,8 @@ test('create uses a parameterized INSERT and returns the inserted row', async ()
     name: "Biology'); DROP TABLE decks; --",
     description: null,
     createdAt: new Date('2026-12-15T12:00:00.000Z'),
+    updatedAt: new Date('2026-12-15T12:00:00.000Z'),
+    subject: 'BIOLOGY',
   };
   const { pool, calls } = createPool([deck]);
   const repository = createDeckRepository({ pool });
@@ -30,14 +32,17 @@ test('create uses a parameterized INSERT and returns the inserted row', async ()
   const result = await repository.create({
     name: deck.name,
     description: null,
+    subject: deck.subject,
   });
 
   assert.equal(result, deck);
   assert.equal(calls.length, 1);
-  assert.match(calls[0].text, /INSERT INTO decks \(name, description\)/i);
-  assert.match(calls[0].text, /VALUES \(\$1, \$2\)/i);
+  assert.match(calls[0].text, /INSERT INTO decks \(name, description, subject\)/i);
+  assert.match(calls[0].text, /VALUES \(\$1, \$2, \$3\)/i);
   assert.match(calls[0].text, /created_at AS "createdAt"/i);
-  assert.deepEqual(calls[0].values, [deck.name, null]);
+  assert.match(calls[0].text, /updated_at AS "updatedAt"/i);
+  assert.match(calls[0].text, /subject/i);
+  assert.deepEqual(calls[0].values, [deck.name, null, deck.subject]);
   assert.equal(calls[0].text.includes(deck.name), false);
 });
 
@@ -47,6 +52,8 @@ test('findById uses a parameterized id and returns the matching deck', async () 
     name: 'Biology',
     description: 'Cell basics',
     createdAt: new Date('2026-12-15T12:00:00.000Z'),
+    updatedAt: new Date('2026-12-15T12:00:00.000Z'),
+    subject: 'BIOLOGY',
   };
   const { pool, calls } = createPool([deck]);
   const repository = createDeckRepository({ pool });
@@ -57,6 +64,7 @@ test('findById uses a parameterized id and returns the matching deck', async () 
   assert.equal(calls.length, 1);
   assert.match(calls[0].text, /SELECT[\s\S]+FROM decks/i);
   assert.match(calls[0].text, /WHERE id = \$1/i);
+  assert.match(calls[0].text, /subject/i);
   assert.deepEqual(calls[0].values, [deck.id]);
   assert.equal(calls[0].text.includes(String(deck.id)), false);
 });
@@ -74,8 +82,8 @@ test('findById returns null when no deck matches the id', async () => {
 
 test('findAll returns rows ordered by update time and id descending', async () => {
   const decks = [
-    { id: 2, name: 'History', description: null },
-    { id: 1, name: 'Biology', description: 'Cell basics' },
+    { id: 2, name: 'History', description: null, subject: 'HISTORY' },
+    { id: 1, name: 'Biology', description: 'Cell basics', subject: 'BIOLOGY' },
   ];
   const { pool, calls } = createPool(decks);
   const repository = createDeckRepository({ pool });
@@ -85,6 +93,7 @@ test('findAll returns rows ordered by update time and id descending', async () =
   assert.equal(result, decks);
   assert.equal(calls.length, 1);
   assert.match(calls[0].text, /SELECT[\s\S]+FROM decks/i);
+  assert.match(calls[0].text, /subject/i);
   assert.match(calls[0].text, /ORDER BY updated_at DESC, id DESC/i);
   assert.equal(calls[0].values, undefined);
 });
@@ -109,6 +118,7 @@ test('update uses parameterized values, updates the timestamp, and returns the u
     description: 'Conceitos e tecnologias relacionadas ao JavaScript b\u00e1sico',
     createdAt: new Date('2026-12-15T12:00:00.000Z'),
     updatedAt: new Date('2026-12-18T12:00:00.000Z'),
+    subject: 'PROGRAMMING',
   };
   const { pool, calls } = createPool([deck]);
   const repository = createDeckRepository({ pool });
@@ -116,6 +126,7 @@ test('update uses parameterized values, updates the timestamp, and returns the u
   const result = await repository.update({
     name: deck.name,
     description: deck.description,
+    subject: deck.subject,
     id: deck.id,
   });
 
@@ -124,9 +135,9 @@ test('update uses parameterized values, updates the timestamp, and returns the u
   const query = calls[0].text.replace(/\s+/g, ' ').trim();
   assert.equal(
     query,
-    'UPDATE decks SET name = $1, description = $2, updated_at = now() WHERE id = $3 RETURNING id, name, description, created_at AS "createdAt", updated_at AS "updatedAt"'
+    'UPDATE decks SET name = $1, description = $2, subject = $3, updated_at = now() WHERE id = $4 RETURNING id, name, description, created_at AS "createdAt", updated_at AS "updatedAt", subject'
   );
-  assert.deepEqual(calls[0].values, [deck.name, deck.description, deck.id]);
+  assert.deepEqual(calls[0].values, [deck.name, deck.description, deck.subject, deck.id]);
   assert.equal(calls[0].text.includes(deck.name), false);
   assert.equal(calls[0].text.includes(deck.description), false);
 });
@@ -135,6 +146,7 @@ test('update returns null when no deck matches the id', async () => {
   const input = {
     name: 'JavaScript B\u00e1sico',
     description: 'Conceitos e tecnologias relacionadas ao JavaScript b\u00e1sico',
+    subject: 'PROGRAMMING',
     id: 999,
   };
   const { pool, calls } = createPool([]);
@@ -144,8 +156,9 @@ test('update returns null when no deck matches the id', async () => {
 
   assert.equal(result, null);
   assert.equal(calls.length, 1);
-  assert.match(calls[0].text, /WHERE id = \$3/i);
-  assert.deepEqual(calls[0].values, [input.name, input.description, input.id]);
+  assert.match(calls[0].text, /subject = \$3/i);
+  assert.match(calls[0].text, /WHERE id = \$4/i);
+  assert.deepEqual(calls[0].values, [input.name, input.description, input.subject, input.id]);
 });
 
 test('delete removes a deck by parameterized id and returns the deleted id', async () => {

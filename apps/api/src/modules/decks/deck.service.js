@@ -1,5 +1,13 @@
 const MAX_POSTGRES_INTEGER = 2147483647;
 
+function normalizeSubject(value) {
+  return value
+    .trim()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toUpperCase();
+}
+
 function validateCreateDeckInput(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return {
@@ -31,13 +39,21 @@ function validateCreateDeckInput(input) {
     }
   }
 
+  const subject = typeof input.subject === 'string' ? normalizeSubject(input.subject) : '';
+
+  if (!subject) {
+    errors.subject = 'subject is required.';
+  } else if (subject.length > 120) {
+    errors.subject = 'The subject must have a maximum of 120 characters.' 
+  }
+
   if (Object.keys(errors).length > 0) {
     return { ok: false, errors };
   }
 
   return {
     ok: true,
-    value: { name, description },
+    value: { name, description, subject },
   };
 }
 

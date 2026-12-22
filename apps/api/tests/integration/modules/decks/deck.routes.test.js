@@ -13,12 +13,13 @@ function createInMemoryRepository() {
   let nextId = 1;
 
   return {
-    async create({ name, description }) {
+    async create({ name, description, subject }) {
       const createdAt = new Date('2026-12-15T12:00:00.000Z');
       const deck = {
         id: nextId++,
         name,
         description,
+        subject,
         createdAt,
         updatedAt: createdAt,
       };
@@ -35,7 +36,7 @@ function createInMemoryRepository() {
       return decks.find((deck) => deck.id === id) ?? null;
     },
 
-    async update({ name, description, id }) {
+    async update({ name, description, subject, id }) {
       const deckIndex = decks.findIndex((deck) => deck.id === id);
 
       if (deckIndex === -1) {
@@ -46,6 +47,7 @@ function createInMemoryRepository() {
         ...decks[deckIndex],
         name,
         description,
+        subject,
         updatedAt: new Date('2026-12-16T12:00:00.000Z'),
       };
 
@@ -87,6 +89,7 @@ async function createDeckThroughApi(baseUrl) {
     body: JSON.stringify({
       name: 'Biology',
       description: 'Cell basics',
+      subject: 'Biology',
     }),
   });
 
@@ -125,6 +128,7 @@ test('POST creates a deck and GET lists it through the HTTP routes', async (t) =
     body: JSON.stringify({
       name: '  Biology  ',
       description: ' Cell basics ',
+      subject: '  Matemática  ',
     }),
   });
 
@@ -134,6 +138,7 @@ test('POST creates a deck and GET lists it through the HTTP routes', async (t) =
     id: 1,
     name: 'Biology',
     description: 'Cell basics',
+    subject: 'MATEMATICA',
     createdAt: '2026-12-15T12:00:00.000Z',
     updatedAt: '2026-12-15T12:00:00.000Z',
   });
@@ -144,19 +149,19 @@ test('POST creates a deck and GET lists it through the HTTP routes', async (t) =
   assert.deepEqual(await listResponse.json(), [createdDeck]);
 });
 
-test('POST returns a validation error for an invalid deck', async (t) => {
+test('POST returns a validation error when subject is blank', async (t) => {
   const baseUrl = await startServer(t, createApp());
 
   const response = await fetch(baseUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: '   ' }),
+    body: JSON.stringify({ name: 'Biology', subject: '   ' }),
   });
 
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), {
     error: 'Invalid data from deck.',
-    details: { name: 'name is required.' },
+    details: { subject: 'subject is required.' },
   });
 });
 
@@ -170,6 +175,7 @@ test('PUT updates a deck through the HTTP routes', async (t) => {
     body: JSON.stringify({
       name: '  Chemistry  ',
       description: '  Atomic structure  ',
+      subject: '  Química  ',
     }),
   });
 
@@ -179,6 +185,7 @@ test('PUT updates a deck through the HTTP routes', async (t) => {
     id: createdDeck.id,
     name: 'Chemistry',
     description: 'Atomic structure',
+    subject: 'QUIMICA',
     createdAt: '2026-12-15T12:00:00.000Z',
     updatedAt: '2026-12-16T12:00:00.000Z',
   });
@@ -195,7 +202,11 @@ test('PUT returns a validation error for invalid update data', async (t) => {
   const response = await fetch(`${baseUrl}/1`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: '   ', description: 'Cell basics' }),
+    body: JSON.stringify({
+      name: '   ',
+      description: 'Cell basics',
+      subject: 'Biology',
+    }),
   });
 
   assert.equal(response.status, 400);
@@ -211,7 +222,11 @@ test('PUT returns an invalid-id error for a malformed id', async (t) => {
   const response = await fetch(`${baseUrl}/abc`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: 'Biology', description: null }),
+    body: JSON.stringify({
+      name: 'Biology',
+      description: null,
+      subject: 'Biology',
+    }),
   });
 
   assert.equal(response.status, 400);
@@ -227,7 +242,11 @@ test('PUT returns 404 when the deck does not exist', async (t) => {
   const response = await fetch(`${baseUrl}/999`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name: 'Biology', description: null }),
+    body: JSON.stringify({
+      name: 'Biology',
+      description: null,
+      subject: 'Biology',
+    }),
   });
 
   assert.equal(response.status, 404);

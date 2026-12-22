@@ -3,19 +3,20 @@ const DECK_COLUMNS = `
   name,
   description,
   created_at AS "createdAt",
-  updated_at AS "updatedAt"
+  updated_at AS "updatedAt",
+  subject
 `;
 
 export function createDeckRepository({ pool }) {
   return {
-    async create({ name, description }) {
+    async create({ name, description, subject }) {
       const { rows } = await pool.query(
         `
-          INSERT INTO decks (name, description)
-          VALUES ($1, $2)
+          INSERT INTO decks (name, description, subject)
+          VALUES ($1, $2, $3)
           RETURNING ${DECK_COLUMNS}
         `,
-        [name, description]
+        [name, description, subject]
       );
 
       return rows[0];
@@ -46,17 +47,18 @@ export function createDeckRepository({ pool }) {
       return rows;
     },
 
-    async update({ name, description, id }) {
+    async update({ name, description, subject, id }) {
       const { rows } = await pool.query(
         `
           UPDATE decks
           SET name = $1,
             description = $2,
+            subject = $3,
             updated_at = now()
-          WHERE id = $3
+          WHERE id = $4
           RETURNING ${DECK_COLUMNS}
         `,
-        [name, description, id]
+        [name, description, subject, id]
       );
 
       return rows[0] ?? null;
