@@ -1,9 +1,5 @@
-import Home from './pages/Home';
+import { AppRoutes } from './routes';
 
-const App = () => (
-  <>
-    <Home />
-  </>
-);
+const App = () => <AppRoutes />;
 
 export default App;

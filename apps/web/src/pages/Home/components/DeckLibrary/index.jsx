@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { formatTwoDigits } from '../../../../utils';
 import './styles.css';
 
@@ -30,7 +31,7 @@ const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject }) => {
       <ul>
         {decks.map((deck, index) => (
           <li key={deck.id} className='deck-list-item'>
-            <a className='deck-list-link' href={`/decks/${deck.id}`}>
+            <Link className='deck-list-link' to={`/decks/${deck.id}`}>
               <div className='deck-info'>
                 <span className='deck-count'>
                   {formatTwoDigits(index + 1)}
@@ -47,7 +48,7 @@ const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject }) => {
                 </span>
                 <p>Estudar</p>
               </div>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
