@@ -1,7 +1,25 @@
 import { formatTwoDigits } from '../../../../utils';
 import './styles.css';
 
-const DeckLibrary = ({ decks }) => {
+const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject }) => {
+  if (loadStatus === 'loading') {
+    return <p role='status' className='load-status'>Carregando decks...</p>;
+  }
+
+  if (loadStatus === 'error') {
+    return <p role='alert' className='load-status'>{loadError}</p>
+  }
+
+  if (decks.length === 0) {
+    return (
+      <p className='load-status'>
+        {selectedSubject
+          ? `Nenhum deck encontrado para ${selectedSubject}.`
+          : 'Você ainda não tem decks.'}
+      </p>
+    )
+  }
+
   return (
     <div>
       <div className='deck-list-label'>

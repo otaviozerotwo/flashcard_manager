@@ -12,6 +12,8 @@ const Home = () => {
   const [flashcardCount, setFlashcardCount] = useState(null);
   const [decks, setDecks] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(null);
+  const [loadStatus, setLoadStatus] = useState('loading');
+  const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,8 +44,11 @@ const Home = () => {
         );
         setDeckCount(deckList.length);
         setFlashcardCount(flashcardList.length);
+        
+        setLoadStatus('success');
       } catch (error) {
         console.error('Unable to load home data:', error);
+        setLoadError('Unable to load home data');
       }
     }
 
@@ -81,7 +86,9 @@ const Home = () => {
 
         <DeckLibrary 
           decks={filteredDecks}
-          flashcardCount={decks}
+          loadStatus={loadStatus}
+          loadError={loadError}
+          selectedSubject={selectedSubject}
         />
       </main>
     </div>
