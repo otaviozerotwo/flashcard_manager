@@ -1,0 +1,21 @@
+.deck-name-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 21px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border-color);
+  max-width: 760px;
+  width: 100%;
+
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  span {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+}
