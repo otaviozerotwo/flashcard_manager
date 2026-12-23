@@ -30,22 +30,24 @@ const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject }) => {
       <ul>
         {decks.map((deck, index) => (
           <li key={deck.id} className='deck-list-item'>
-            <div className='deck-info'>
-              <span className='deck-count'>
-                {formatTwoDigits(index + 1)}
-              </span>
-              <div className='deck-name'>
-                <p>{deck.name}</p>
-                <span>{deck.subject}</span>
+            <a className='deck-list-link' href={`/decks/${deck.id}`}>
+              <div className='deck-info'>
+                <span className='deck-count'>
+                  {formatTwoDigits(index + 1)}
+                </span>
+                <div className='deck-name'>
+                  <p>{deck.name}</p>
+                  <span>{deck.subject}</span>
+                </div>
               </div>
-            </div>
 
-            <div className='flashcards-info'>
-              <span>
-                {`${formatTwoDigits(deck.flashcardCount)} FLASHCARDS`}
-              </span>
-              <img src="/assets/icons/open-deck-arrow.svg" alt="" />
-            </div>
+              <div className='flashcards-info'>
+                <span>
+                  {`${formatTwoDigits(deck.flashcardCount)} FLASHCARDS`}
+                </span>
+                <img src="/assets/icons/open-deck-arrow.svg" alt="" />
+              </div>
+            </a>
           </li>
         ))}
       </ul>

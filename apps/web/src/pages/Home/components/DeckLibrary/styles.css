@@ -11,15 +11,27 @@
 }
 
 .deck-list-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   height: 82px;
   border-bottom: 1px solid var(--border-color);
 
   &:first-child {
     border-top: 1px solid var(--border-color);
     margin-top: 17px;
+  }
+}
+
+.deck-list-link {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--action-primary);
+    outline-offset: 2px;
   }
 }
 
