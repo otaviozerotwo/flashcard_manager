@@ -75,8 +75,10 @@
     color: var(--text-secondary);
   }
 
-  img {
-    height: 17px;
+  p {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--action-primary);
   }
 }
 
@@ -104,7 +106,8 @@
   .flashcards-info {
     gap: 80px;
 
-    span {
+    span,
+    p {
       font-size: 13px;
     }
   }

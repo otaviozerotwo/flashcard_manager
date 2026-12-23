@@ -45,7 +45,7 @@ const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject }) => {
                 <span>
                   {`${formatTwoDigits(deck.flashcardCount)} FLASHCARDS`}
                 </span>
-                <img src="/assets/icons/open-deck-arrow.svg" alt="" />
+                <p>Estudar</p>
               </div>
             </a>
           </li>
