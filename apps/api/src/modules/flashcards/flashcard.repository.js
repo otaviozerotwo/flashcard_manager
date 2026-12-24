@@ -35,6 +35,24 @@ export function createFlashcardRepository({ pool }) {
       return rows[0] ?? null;
     },
 
+    async findByDeckId({ deckId }) {
+      const { rows } = await pool.query(
+        `
+          SELECT
+            id,
+            front,
+            back,
+            deck_id AS "deckId"
+          FROM flashcards
+          WHERE deck_id = $1
+          ORDER BY id;
+        `,
+        [deckId]
+      );
+
+      return rows;
+    },
+
     async findAll() {
       const { rows } = await pool.query(
         `

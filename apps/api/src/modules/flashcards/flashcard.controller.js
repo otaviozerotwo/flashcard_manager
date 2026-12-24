@@ -13,10 +13,24 @@ export function createFlashcardController({ flashcardService }) {
       return res.status(201).json(result.data);
     },
 
-    async list(_req, res) {
-      const flashcards = await flashcardService.list();
+    async list(req, res) {
+      const { deckId } = req.query;
 
-      return res.status(200).json(flashcards);
+      if (deckId === undefined) {
+        const flashcards = await flashcardService.list();
+        return res.status(200).json(flashcards);
+      }
+
+      const result = await flashcardService.findByDeckId(deckId);
+
+      if (!result.ok) {
+        return res.status(400).json({
+          error: 'Invalid deckId for flashcards.',
+          details: result.errors,
+        });
+      }
+
+      return res.status(200).json(result.data);
     },
 
     async findById(req, res) {

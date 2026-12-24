@@ -41,7 +41,7 @@ function validateCreateFlashcardInput(input) {
   };
 }
 
-function validateFlashcardId(idInput) {
+function validateId(idInput) {
   const id =
     typeof idInput === 'string' && /^\d+$/.test(idInput)
       ? Number(idInput)
@@ -79,8 +79,26 @@ export function createFlashcardService({ flashcardRepository }) {
       return flashcardRepository.findAll();
     },
 
+    async findByDeckId(input) {
+      const validation = validateId(input);
+
+      if (!validation.ok) {
+        return validation;
+      }
+
+      const flashcards = await flashcardRepository.findByDeckId({
+        deckId: validation.value,
+      });
+
+      if (!flashcards) {
+        return { ok: false, notFound: true };
+      }
+
+      return { ok: true, data: flashcards };
+    },
+
     async findById(input) {
-      const validation = validateFlashcardId(input);
+      const validation = validateId(input);
 
       if (!validation.ok) {
         return validation;
@@ -98,7 +116,7 @@ export function createFlashcardService({ flashcardRepository }) {
     },
 
     async update(idInput, input) {
-      const idValidation = validateFlashcardId(idInput);
+      const idValidation = validateId(idInput);
 
       if (!idValidation.ok) {
         return idValidation;
@@ -123,7 +141,7 @@ export function createFlashcardService({ flashcardRepository }) {
     },
 
     async delete(idInput) {
-      const idValidation = validateFlashcardId(idInput);
+      const idValidation = validateId(idInput);
 
       if (!idValidation.ok) {
         return idValidation;
