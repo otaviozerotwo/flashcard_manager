@@ -1,7 +1,9 @@
 import { apiRequest } from './client'
 
-export const listFlashcards = () => {
-  const response = apiRequest('/flashcards');
+export const listFlashcards = ({ deckId } = {}) => {
+  const query = deckId === undefined
+    ? ''
+    : `?deckId=${encodeURIComponent(deckId)}`;
 
-  return response;
-}
+  return apiRequest(`/flashcards${query}`);
+};

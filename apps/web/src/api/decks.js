@@ -1,7 +1,7 @@
 import { apiRequest } from './client'
 
 export const listDecks = () => {
-  const response = apiRequest('/decks');
+  return apiRequest('/decks');
+};
 
-  return response;
-}
+export const getDeckById = (id) => apiRequest(`/decks/${id}`);

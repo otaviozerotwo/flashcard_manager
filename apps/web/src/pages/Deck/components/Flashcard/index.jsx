@@ -1,9 +1,9 @@
 import './styles.css';
 
-const Flashcard = () => (
+const Flashcard = ({ flashcard }) => (
   <div className='flashcard-container'>
     <p className='flashcard-label'>Frente</p>
-    <p className='flashcard-content'>O que é POO?</p>
+    <p className='flashcard-content'>{flashcard.front}</p>
   </div>
 );
 

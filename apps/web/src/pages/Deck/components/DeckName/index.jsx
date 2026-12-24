@@ -1,9 +1,12 @@
 import './styles.css';
+import { formatTwoDigits } from '../../../../utils';
 
-const DeckName = () => (
+const DeckName = ({ deckName, flashcardIndex, totalFlashcards }) => (
   <div className='deck-name-container'>
-    <h2>POO</h2>
-    <span>01 / 02</span>
+    <h2>{deckName}</h2>
+    <span>
+      {`${formatTwoDigits(flashcardIndex)} / ${formatTwoDigits(totalFlashcards)}`}
+    </span>
   </div>
 );
 
