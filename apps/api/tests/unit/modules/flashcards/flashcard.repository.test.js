@@ -108,6 +108,36 @@ test('findAll returns rows ordered by update time and id descending', async () =
   assert.equal(calls[0].values, undefined);
 });
 
+test('findByDeckId filters rows with a parameterized deck id', async () => {
+  const flashcards = [
+    { id: 2, front: 'Question 2', back: 'Answer 2', deckId: 5 },
+    { id: 3, front: 'Question 3', back: 'Answer 3', deckId: 5 },
+  ];
+  const { pool, calls } = createPool(flashcards);
+  const repository = createFlashcardRepository({ pool });
+
+  const result = await repository.findByDeckId({ deckId: 5 });
+
+  assert.equal(result, flashcards);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].text, /SELECT[\s\S]+FROM flashcards/i);
+  assert.match(calls[0].text, /WHERE deck_id = \$1/i);
+  assert.match(calls[0].text, /ORDER BY id/i);
+  assert.deepEqual(calls[0].values, [5]);
+  assert.equal(calls[0].text.includes('5'), false);
+});
+
+test('findByDeckId returns an empty list when the deck has no flashcards', async () => {
+  const { pool, calls } = createPool([]);
+  const repository = createFlashcardRepository({ pool });
+
+  const result = await repository.findByDeckId({ deckId: 999 });
+
+  assert.deepEqual(result, []);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].values, [999]);
+});
+
 test('repository propagates database errors', async () => {
   const databaseError = new Error('Database unavailable');
   const repository = createFlashcardRepository({

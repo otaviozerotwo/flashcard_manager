@@ -41,7 +41,7 @@ function validateCreateFlashcardInput(input) {
   };
 }
 
-function validateId(idInput) {
+function validateId(idInput, field = 'id') {
   const id =
     typeof idInput === 'string' && /^\d+$/.test(idInput)
       ? Number(idInput)
@@ -54,7 +54,7 @@ function validateId(idInput) {
   ) {
     return {
       ok: false,
-      errors: { id: 'id must be a positive integer.' },
+      errors: { [field]: `${field} must be a positive integer.` },
     };
   }
 
@@ -80,7 +80,7 @@ export function createFlashcardService({ flashcardRepository }) {
     },
 
     async findByDeckId(input) {
-      const validation = validateId(input);
+      const validation = validateId(input, 'deckId');
 
       if (!validation.ok) {
         return validation;
@@ -89,10 +89,6 @@ export function createFlashcardService({ flashcardRepository }) {
       const flashcards = await flashcardRepository.findByDeckId({
         deckId: validation.value,
       });
-
-      if (!flashcards) {
-        return { ok: false, notFound: true };
-      }
 
       return { ok: true, data: flashcards };
     },

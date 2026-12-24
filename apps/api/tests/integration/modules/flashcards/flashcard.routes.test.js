@@ -32,6 +32,10 @@ function createInMemoryRepository() {
       return flashcards;
     },
 
+    async findByDeckId({ deckId }) {
+      return flashcards.filter((flashcard) => flashcard.deckId === deckId);
+    },
+
     async findById({ id }) {
       return flashcards.find((flashcard) => flashcard.id === id) ?? null;
     },
@@ -82,14 +86,14 @@ function createApp() {
   return app;
 }
 
-async function createFlashcardThroughApi(baseUrl) {
+async function createFlashcardThroughApi(baseUrl, deckId = 4) {
   const response = await fetch(baseUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       front: 'O que é uma API?',
       back: 'Interface de programação de aplicações é um conjunto de regras que permite que dois softwares conversem entre si sem precisar saber como o outro foi construído por dentro.',
-      deckId: 4
+      deckId
     }),
   });
 
@@ -147,6 +151,39 @@ test('POST creates a flashcard and GET lists it through the HTTP routes', async 
 
   assert.equal(listResponse.status, 200);
   assert.deepEqual(await listResponse.json(), [createFlashcard]);
+});
+
+test('GET filters flashcards by the deckId query parameter', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+  const flashcardFromDeckFour = await createFlashcardThroughApi(baseUrl, 4);
+  await createFlashcardThroughApi(baseUrl, 8);
+
+  const response = await fetch(`${baseUrl}?deckId=4`);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), [flashcardFromDeckFour]);
+});
+
+test('GET returns an empty list when no flashcards match the deckId query parameter', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+  await createFlashcardThroughApi(baseUrl, 4);
+
+  const response = await fetch(`${baseUrl}?deckId=8`);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), []);
+});
+
+test('GET returns a validation error for an invalid deckId query parameter', async (t) => {
+  const baseUrl = await startServer(t, createApp());
+
+  const response = await fetch(`${baseUrl}?deckId=abc`);
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: 'Invalid deckId for flashcards.',
+    details: { deckId: 'deckId must be a positive integer.' },
+  });
 });
 
 test('POST returns a validation error for an invalid flashcard', async (t) => {

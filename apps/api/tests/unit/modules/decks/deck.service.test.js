@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createDeckService } from '../../../../src/modules/decks/deck.service.js';
 
 function createService({ 
-  deck = { id: 1, name: 'Biology', description: null },
+  deck = { id: 1, name: 'Biology', description: null, subject: 'BIOLOGY' },
   findByIdResult = deck,
   updateResult = deck,
   deleteResult = { id: deck.id },
@@ -52,25 +52,27 @@ test('create trims and normalizes input before calling the repository', async ()
     id: 1,
     name: 'Biology',
     description: 'Cell basics',
+    subject: 'BIOLOGY',
   };
   const { service, createCalls } = createService({ deck });
 
   const result = await service.create({
     name: '  Biology  ',
     description: '  Cell basics  ',
+    subject: '  Biology  ',
   });
 
   assert.deepEqual(result, { ok: true, data: deck });
   assert.deepEqual(createCalls, [
-    { name: 'Biology', description: 'Cell basics' },
+    { name: 'Biology', description: 'Cell basics', subject: 'BIOLOGY' },
   ]);
 });
 
 test('create uses null when description is omitted, null, or blank', async (t) => {
   const inputs = [
-    { name: 'Biology' },
-    { name: 'Biology', description: null },
-    { name: 'Biology', description: '   ' },
+    { name: 'Biology', subject: 'Biology' },
+    { name: 'Biology', description: null, subject: 'Biology' },
+    { name: 'Biology', description: '   ', subject: 'Biology' },
   ];
 
   for (const input of inputs) {
@@ -80,7 +82,9 @@ test('create uses null when description is omitted, null, or blank', async (t) =
       const result = await service.create(input);
 
       assert.equal(result.ok, true);
-      assert.deepEqual(createCalls, [{ name: 'Biology', description: null }]);
+      assert.deepEqual(createCalls, [
+        { name: 'Biology', description: null, subject: 'BIOLOGY' },
+      ]);
     });
   }
 });
@@ -101,10 +105,10 @@ test('create rejects a non-object body without calling the repository', async ()
 
 test('create rejects missing, blank, non-string, and overlong names', async () => {
   const invalidInputs = [
-    {},
-    { name: '   ' },
-    { name: 42 },
-    { name: 'x'.repeat(121) },
+    { subject: 'Biology' },
+    { name: '   ', subject: 'Biology' },
+    { name: 42, subject: 'Biology' },
+    { name: 'x'.repeat(121), subject: 'Biology' },
   ];
 
   for (const input of invalidInputs) {
@@ -120,8 +124,8 @@ test('create rejects missing, blank, non-string, and overlong names', async () =
 
 test('create rejects a non-string or overlong description', async () => {
   const invalidInputs = [
-    { name: 'Biology', description: 42 },
-    { name: 'Biology', description: 'x'.repeat(1001) },
+    { name: 'Biology', description: 42, subject: 'Biology' },
+    { name: 'Biology', description: 'x'.repeat(1001), subject: 'Biology' },
   ];
 
   for (const input of invalidInputs) {
@@ -154,7 +158,7 @@ test('create propagates repository errors', async () => {
   });
 
   await assert.rejects(
-    service.create({ name: 'Biology' }),
+    service.create({ name: 'Biology', subject: 'Biology' }),
     (error) => error === databaseError
   );
 });
@@ -164,6 +168,7 @@ test('update trims and normalizes input before calling the repository', async ()
     id: 1,
     name: 'Biology',
     description: 'Cell basics',
+    subject: 'BIOLOGY',
     createdAt: new Date('2026-12-15T12:00:00.000Z'),
     updatedAt: new Date('2026-12-15T12:00:00.000Z'),
   };
@@ -181,11 +186,12 @@ test('update trims and normalizes input before calling the repository', async ()
   const result = await service.update('1', {
     name: ' Biology ',
     description: ' Cell basics ',
+    subject: ' Biology ',
   });
 
   assert.deepEqual(result, { ok: true, data: updatedDeck });
   assert.deepEqual(updateCalls, [
-    { name: 'Biology', description: 'Cell basics', id: 1 },
+    { name: 'Biology', description: 'Cell basics', subject: 'BIOLOGY', id: 1 },
   ]);
 });
 
@@ -195,14 +201,15 @@ test('update accepts a null description when the property is present', async () 
   const result = await service.update(1, {
     name: '  Biology  ',
     description: null,
+    subject: 'Biology',
   });
 
   assert.deepEqual(result, {
     ok: true,
-    data: { id: 1, name: 'Biology', description: null },
+    data: { id: 1, name: 'Biology', description: null, subject: 'BIOLOGY' },
   });
   assert.deepEqual(calls.update, [
-    { name: 'Biology', description: null, id: 1 },
+    { name: 'Biology', description: null, subject: 'BIOLOGY', id: 1 },
   ]);
 });
 
@@ -216,6 +223,7 @@ test('update rejects invalid ids without calling the repository', async (t) => {
       const result = await service.update(id, {
         name: 'Biology',
         description: null,
+        subject: 'Biology',
       });
 
       assert.deepEqual(result, {
@@ -230,14 +238,23 @@ test('update rejects invalid ids without calling the repository', async (t) => {
 test('update rejects invalid bodies without calling the repository', async () => {
   const invalidInputs = [
     { input: null, error: 'body' },
-    { input: { name: 'Biology' }, error: 'description' },
-    { input: { name: '   ', description: 'Cell basics' }, error: 'name' },
-    { input: { name: 'Biology', description: 42 }, error: 'description' },
+    { input: { name: 'Biology', subject: 'Biology' }, error: 'description' },
     {
-      input: { name: 'Biology', description: 'x'.repeat(1001) },
+      input: { name: '   ', description: 'Cell basics', subject: 'Biology' },
+      error: 'name',
+    },
+    {
+      input: { name: 'Biology', description: 42, subject: 'Biology' },
       error: 'description',
     },
-    { input: { name: 'x'.repeat(121), description: null }, error: 'name' },
+    {
+      input: { name: 'Biology', description: 'x'.repeat(1001), subject: 'Biology' },
+      error: 'description',
+    },
+    {
+      input: { name: 'x'.repeat(121), description: null, subject: 'Biology' },
+      error: 'name',
+    },
   ];
 
   for (const { input, error } of invalidInputs) {
@@ -257,11 +274,12 @@ test('update returns notFound when the repository has no matching deck', async (
   const result = await service.update(1, {
     name: 'Biology',
     description: null,
+    subject: 'Biology',
   });
 
   assert.deepEqual(result, { ok: false, notFound: true });
   assert.deepEqual(calls.update, [
-    { name: 'Biology', description: null, id: 1 },
+    { name: 'Biology', description: null, subject: 'BIOLOGY', id: 1 },
   ]);
 });
 
@@ -276,7 +294,7 @@ test('update propagates repository errors', async () => {
   });
 
   await assert.rejects(
-    service.update(1, { name: 'Biology', description: null }),
+    service.update(1, { name: 'Biology', description: null, subject: 'Biology' }),
     (error) => error === databaseError
   );
 });
