@@ -7,7 +7,10 @@ const Header = () => (
   <header className='header'>
     <Brand />
     <Button 
+      variante='primary'
       label='Novo deck'
+      icon='+'
+      size='small'
     />
     <SearchField 
       placeholder='Buscar por tema ou deck' 

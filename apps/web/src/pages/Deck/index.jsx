@@ -1,6 +1,7 @@
 import DeckHeader from './components/DeckHeader';
 import DeckName from './components/DeckName';
 import Flashcard from './components/Flashcard';
+import Button from '../../components/Button';
 import './styles.css';
 
 const Deck = () => {
@@ -13,8 +14,18 @@ const Deck = () => {
 
         <Flashcard />
 
-        <button type="button">Revelar resposta</button>
-        <button type="button">Pular para depois</button>
+        <Button
+          variante='primary'
+          label='Revelar resposta'
+          size='large'
+          fullWidth 
+        />
+        <Button
+          variante='ghost'
+          label='Pular para depois'
+          size='medium'
+          fullWidth
+        />
       </div>
     </div>
   );
