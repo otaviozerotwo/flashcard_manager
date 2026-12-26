@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { getDeckById } from '../../api/decks';
 import { listFlashcards } from '../../api/flashcards';
 import Button from '../../components/Button';
 import DeckHeader from './components/DeckHeader';
 import DeckName from './components/DeckName';
 import Flashcard from './components/Flashcard';
-import './styles.css';
 import ProgressBar from './components/ProgressBar';
+import DeckDone from './components/DeckDone';
+import './styles.css';
 
 const Deck = () => {
   const { id } = useParams();
@@ -57,10 +58,6 @@ const Deck = () => {
 
   const currentFlashCard = flashcards[currentIndex] ?? null;
 
-  // const progress = flashcards.length > 0
-  //   ? ((currentIndex + 1) / flashcards.length) * 100
-  //   : 0;
-
   const handleShowAnswer = () => {
     setSide('Resposta');
   }
@@ -80,7 +77,12 @@ const Deck = () => {
     if (currentIndex === flashcards.length - 1) {
       setDeckStatus('complete');
     }
-  } 
+  }
+  
+  const handleDeckReset = () => {
+    setCurrentIndex(0);
+    setDeckStatus('studying');
+  }
 
   return (
     <div className='main-container'>
@@ -94,75 +96,99 @@ const Deck = () => {
         <p className='deck-status' role='alert'>{loadError}</p>
       )}
 
-      {deckStatus === 'studying' && (
-        <div className='deck-container'>
-          <DeckName
-            deckName={deck.name}
-            flashcardIndex={flashcards.length > 0 ? currentIndex + 1 : 0}
-            totalFlashcards={flashcards.length}
-          />
+      <div className='deck-container'>
+        {deckStatus === 'studying' && (
+          <>
+            <DeckName
+              deckName={deck.name}
+              flashcardIndex={flashcards.length > 0 ? currentIndex + 1 : 0}
+              totalFlashcards={flashcards.length}
+            />
 
-          <ProgressBar
-            totalFlashcards={flashcards.length}
-            flashcardIndex={flashcards.length > 0 ? currentIndex : 0}
-          />
+            <ProgressBar
+              totalFlashcards={flashcards.length}
+              flashcardIndex={flashcards.length > 0 ? currentIndex : 0}
+            />
 
-          {flashcards.length === 0 ? (
-            <p className='deck-status' role='status'>
-              Este deck ainda não tem flashcards.
-            </p>
-          ) : (
-            <>
-              <Flashcard 
-                flashcard={currentFlashCard}
-                side={side}
+            {flashcards.length === 0 ? (
+              <p className='deck-status' role='status'>
+                Este deck ainda não tem flashcards.
+              </p>
+            ) : (
+              <>
+                <Flashcard
+                  flashcard={currentFlashCard}
+                  side={side}
+                />
+
+                {side === 'Frente' ? (
+                  <div className='question-actions'>
+                    <Button
+                      variante='primary'
+                      label='Revelar resposta'
+                      size='large'
+                      fullWidth
+                      onClick={handleShowAnswer}
+                    />
+                    <Button
+                      variante='ghost'
+                      label='Pular para depois'
+                      size='medium'
+                      fullWidth
+                      onClick={handleSkip}
+                    />
+                  </div>
+                ) : (
+                  <div className='answer-actions'>
+                    <Button
+                      variante='outline'
+                      label='Errei'
+                      size='medium'
+                      fullWidth
+                      onClick={handleCardAnswer}
+                    />
+                    <Button
+                      variante='primary'
+                      label='Acertei'
+                      size='medium'
+                      fullWidth
+                      onClick={handleCardAnswer}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        {deckStatus === 'complete' && (
+          <>
+            <DeckDone
+              totalFlashcards={flashcards.length}
+            />
+
+            <div className='question-actions'>
+              <Button
+                variante='primary'
+                label='Revisar deck'
+                size='large'
+                fullWidth
+                onClick={handleDeckReset}
               />
 
-              {side === 'Frente' ? (
-                <div className='question-actions'>
-                  <Button
-                    variante='primary'
-                    label='Revelar resposta'
-                    size='large'
-                    fullWidth
-                    onClick={handleShowAnswer}
-                  />
-                  <Button
-                    variante='ghost'
-                    label='Pular para depois'
-                    size='medium'
-                    fullWidth
-                    onClick={handleSkip}
-                  />
-                </div>
-              ) : (
-                <div className='answer-actions'>
-                  <Button
-                    variante='outline'
-                    label='Errei'
-                    size='medium'
-                    fullWidth
-                    onClick={handleCardAnswer}
-                  />
-                  <Button
-                    variante='primary'
-                    label='Acertei'
-                    size='medium'
-                    fullWidth
-                    onClick={handleCardAnswer}
-                  />
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
+              <Link to={'/'}>
+                <Button
+                  variante='ghost'
+                  label='Voltar aos decks'
+                  size='medium'
+                  fullWidth
+                />
+              </Link>
 
-      {deckStatus === 'complete' && (
-        <div>
-          <h2>Criar mensagem com resultado do estudo</h2>
-        </div>
-      )}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
