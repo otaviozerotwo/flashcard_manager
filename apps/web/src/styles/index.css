@@ -1,6 +1,10 @@
 @import './reset.css';
 @import './fonts.css';
 
+html {
+  scrollbar-gutter: stable;
+}
+
 :root {
   --bg: #f2efe7;
   --surface-default: #fbfaf7;
