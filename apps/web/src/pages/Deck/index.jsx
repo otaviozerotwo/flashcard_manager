@@ -7,20 +7,22 @@ import DeckHeader from './components/DeckHeader';
 import DeckName from './components/DeckName';
 import Flashcard from './components/Flashcard';
 import './styles.css';
+import ProgressBar from './components/ProgressBar';
 
 const Deck = () => {
   const { id } = useParams();
   const [deck, setDeck] = useState(null);
   const [flashcards, setFlashcards] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [loadStatus, setLoadStatus] = useState('loading');
+  const [side, setSide] = useState('Frente');
+  const [deckStatus, setDeckStatus] = useState('loading');
   const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadDeckData() {
-      setLoadStatus('loading');
+      setDeckStatus('loading');
       setLoadError(null);
       setDeck(null);
       setFlashcards([]);
@@ -36,13 +38,13 @@ const Deck = () => {
         setDeck(deckData);
         setFlashcards(flashcardList);
         setCurrentIndex(0);
-        setLoadStatus('success');
+        setDeckStatus('studying');
       } catch (error) {
         if (cancelled) return;
 
         console.error('Unable to load deck data:', error);
+        setDeckStatus('error');
         setLoadError('Não foi possível carregar este baralho. Tente novamente.');
-        setLoadStatus('error');
       }
     }
 
@@ -54,28 +56,55 @@ const Deck = () => {
   }, [id]);
 
   const currentFlashCard = flashcards[currentIndex] ?? null;
+
   // const progress = flashcards.length > 0
   //   ? ((currentIndex + 1) / flashcards.length) * 100
   //   : 0;
+
+  const handleShowAnswer = () => {
+    setSide('Resposta');
+  }
+
+  const handleSkip = () => {
+    setCurrentIndex((prev) => Math.min(prev + 1, flashcards.length - 1));
+
+    if (currentIndex === flashcards.length - 1) {
+      setDeckStatus('complete');
+    }
+  }
+
+  const handleCardAnswer = () => {
+    setSide('Frente');
+    setCurrentIndex((prev) => Math.min(prev + 1, flashcards.length - 1));
+
+    if (currentIndex === flashcards.length - 1) {
+      setDeckStatus('complete');
+    }
+  } 
 
   return (
     <div className='main-container'>
       <DeckHeader />
 
-      {loadStatus === 'loading' && (
-        <p className='deck-status' role='status'>Carregando baralho...</p>
+      {deckStatus === 'loading' && (
+        <p className='deck-status' role='status'>Carregando deck...</p>
       )}
 
-      {loadStatus === 'error' && (
+      {deckStatus === 'error' && (
         <p className='deck-status' role='alert'>{loadError}</p>
       )}
 
-      {loadStatus === 'success' && (
+      {deckStatus === 'studying' && (
         <div className='deck-container'>
           <DeckName
             deckName={deck.name}
             flashcardIndex={flashcards.length > 0 ? currentIndex + 1 : 0}
             totalFlashcards={flashcards.length}
+          />
+
+          <ProgressBar
+            totalFlashcards={flashcards.length}
+            flashcardIndex={flashcards.length > 0 ? currentIndex : 0}
           />
 
           {flashcards.length === 0 ? (
@@ -86,22 +115,52 @@ const Deck = () => {
             <>
               <Flashcard 
                 flashcard={currentFlashCard}
+                side={side}
               />
 
-              <Button
-                variante='primary'
-                label='Revelar resposta'
-                size='large'
-                fullWidth
-              />
-              <Button
-                variante='ghost'
-                label='Pular para depois'
-                size='medium'
-                fullWidth
-              />
+              {side === 'Frente' ? (
+                <div className='question-actions'>
+                  <Button
+                    variante='primary'
+                    label='Revelar resposta'
+                    size='large'
+                    fullWidth
+                    onClick={handleShowAnswer}
+                  />
+                  <Button
+                    variante='ghost'
+                    label='Pular para depois'
+                    size='medium'
+                    fullWidth
+                    onClick={handleSkip}
+                  />
+                </div>
+              ) : (
+                <div className='answer-actions'>
+                  <Button
+                    variante='outline'
+                    label='Errei'
+                    size='medium'
+                    fullWidth
+                    onClick={handleCardAnswer}
+                  />
+                  <Button
+                    variante='primary'
+                    label='Acertei'
+                    size='medium'
+                    fullWidth
+                    onClick={handleCardAnswer}
+                  />
+                </div>
+              )}
             </>
           )}
+        </div>
+      )}
+
+      {deckStatus === 'complete' && (
+        <div>
+          <h2>Criar mensagem com resultado do estudo</h2>
         </div>
       )}
     </div>

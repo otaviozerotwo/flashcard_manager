@@ -10,3 +10,23 @@
   padding-top: 24px;
   color: var(--text-secondary);
 }
+
+.question-actions,
+.answer-actions {
+  max-width: 760px;
+  width: 100%;
+}
+
+.question-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.answer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}

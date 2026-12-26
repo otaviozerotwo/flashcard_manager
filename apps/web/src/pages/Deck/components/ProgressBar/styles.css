@@ -1,0 +1,17 @@
+.progress-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 760px;
+  width: 100%;
+}
+
+.progress-bar__segment {
+  display: block;
+  height: 2px;
+  background-color: var(--border-color);
+}
+
+.progress-bar__segment--active {
+  background-color: var(--action-primary);
+}
