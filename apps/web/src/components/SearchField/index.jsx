@@ -1,11 +1,13 @@
 import './styles.css';
 
-const SearchField = ({ placeholder }) => (
+const SearchField = ({ value, onChange }) => (
   <input
     type='search'
-    placeholder={placeholder}
-    aria-label={placeholder}
+    placeholder='Buscar por tema ou deck'
+    aria-label='Buscar por tema ou deck'
     className='search-field'
+    value={value}
+    onChange={onChange}
   />
 );
 

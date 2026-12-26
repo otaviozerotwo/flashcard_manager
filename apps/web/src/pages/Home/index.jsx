@@ -11,6 +11,7 @@ const Home = () => {
   const [deckCount, setDeckCount] = useState(null);
   const [flashcardCount, setFlashcardCount] = useState(null);
   const [decks, setDecks] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [loadStatus, setLoadStatus] = useState('loading');
   const [loadError, setLoadError] = useState(null);
@@ -59,18 +60,35 @@ const Home = () => {
     };
   }, []);
 
+  const normalize = (value = '') =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+
+  const query = normalize(searchTerm);
+
   const subjects = [...new Set(
     decks.map((deck) => deck.subject).filter(Boolean)
   )];
 
-  const filteredDecks =
-    selectedSubject === null
-      ? decks
-      : decks.filter((deck) => deck.subject === selectedSubject);
+  const filteredDecks = decks.filter((deck) => {
+    const matchesSubject =
+      selectedSubject === null || deck.subject === selectedSubject;
+
+    const searchableText = normalize(`${deck.name ?? ''} ${deck.subject ?? ''}`);
+    const matchesSearch = !query || searchableText.includes(query);
+
+    return matchesSubject && matchesSearch;
+  });
 
   return (
     <div className='main-container'>
-      <Header />
+      <Header 
+        value={searchTerm}
+        onChange={(event) => setSearchTerm(event.target.value)}
+      />
       
       <main>
         <DeckOverview 
@@ -89,6 +107,7 @@ const Home = () => {
           loadStatus={loadStatus}
           loadError={loadError}
           selectedSubject={selectedSubject}
+          searchTerm={searchTerm}
         />
       </main>
     </div>

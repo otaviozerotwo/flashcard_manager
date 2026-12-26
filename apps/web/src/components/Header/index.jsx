@@ -3,7 +3,7 @@ import Button from '../Button';
 import SearchField from '../SearchField';
 import './styles.css';
 
-const Header = () => (
+const Header = ({ value, onChange }) => (
   <header className='header'>
     <Brand />
     <Button 
@@ -13,7 +13,8 @@ const Header = () => (
       size='small'
     />
     <SearchField 
-      placeholder='Buscar por tema ou deck' 
+      value={value}
+      onChange={onChange}
     />
   </header>
 );

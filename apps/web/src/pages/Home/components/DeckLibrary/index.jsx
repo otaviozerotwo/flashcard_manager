@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { formatTwoDigits } from '../../../../utils';
 import './styles.css';
 
-const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject }) => {
+const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject, searchTerm }) => {
   if (loadStatus === 'loading') {
     return <p role='status' className='load-status'>Carregando decks...</p>;
   }
@@ -16,7 +16,7 @@ const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject }) => {
       <p className='load-status'>
         {selectedSubject
           ? `Nenhum deck encontrado para ${selectedSubject}.`
-          : 'Você ainda não tem decks.'}
+          : `Nenhum deck ou tema encontrado para ${searchTerm}.`}
       </p>
     )
   }
