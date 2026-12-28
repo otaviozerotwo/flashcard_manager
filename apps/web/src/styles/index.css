@@ -24,6 +24,8 @@ html {
 }
 
 .main-container {
+  display: flex;
+  flex-direction: column;
   width: min(1200px, calc(100% - 48px));
   margin-inline: auto;
   padding-top: 22px;

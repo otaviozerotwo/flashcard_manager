@@ -79,3 +79,10 @@
 .button-container--full-width {
   width: 100%;
 }
+
+@media (min-width: 426px) {
+  .button-container--content-start {
+    justify-content: flex-start;
+    padding-inline: 0;
+  }
+}

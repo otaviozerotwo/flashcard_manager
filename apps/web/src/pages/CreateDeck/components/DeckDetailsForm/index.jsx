@@ -1,7 +1,6 @@
 import Button from '../../../../components/Button';
-import './styles.css';
 
-const Form = () => (
+const DeckDetailsForm = () => (
   <div className='form-container'>
     <h2 className='form-title'>Criar deck</h2>
 
@@ -35,10 +34,11 @@ const Form = () => (
           label='Criar deck vazio'
           size='medium'
           fullWidth
+          contentAlign='start'
         />
       </div>
     </form>
   </div>
 );
 
-export default Form;
+export default DeckDetailsForm;

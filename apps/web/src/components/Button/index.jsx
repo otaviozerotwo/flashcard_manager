@@ -8,12 +8,14 @@ const Button = ({
   size = 'small',
   icon,
   fullWidth = false,
+  contentAlign = 'center',
   to
 }) => {
   const className = [
     'button-container',
     `button-container--${variante}`,
     `button-container--${size}`,
+    contentAlign === 'start' && 'button-container--content-start',
     fullWidth && 'button-container--full-width',
   ]
     .filter(Boolean)

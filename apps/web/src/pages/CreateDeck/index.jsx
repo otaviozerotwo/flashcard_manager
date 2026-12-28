@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import DeckHeader from '../../components/DeckHeader';
 import TabControl from './components/TabControl';
-import Form from './components/Form';
+import DeckDetailsForm from './components/DeckDetailsForm';
+import AddFlashcardsForm from './components/AddFlashcardsForm';
 import './styles.css';
 
 const CreateDeck = () => {
@@ -11,18 +12,20 @@ const CreateDeck = () => {
     <div className='main-container'>
       <DeckHeader linkLabel='Seus decks' />
 
-      <TabControl 
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-      />
+      <div className='create-deck-container'>
+        <TabControl 
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+        />
 
-      {activeTab === 'details' && (
-        <Form />
-      )}
+        {activeTab === 'details' && (
+          <DeckDetailsForm />
+        )}
 
-      {activeTab === 'flashcards' && (
-        <></>
-      )}
+        {activeTab === 'flashcards' && (
+          <AddFlashcardsForm />
+        )}
+      </div>
     </div>
   );
 }
