@@ -1,6 +1,6 @@
 import Button from '../../../../components/Button';
 
-const DeckDetailsForm = () => (
+const DeckDetailsForm = ({ setActiveTab }) => (
   <div className='form-container'>
     <h2 className='form-title'>Criar deck</h2>
 
@@ -28,6 +28,7 @@ const DeckDetailsForm = () => (
           label='Continuar'
           size='large'
           fullWidth
+          onClick={() => setActiveTab('flashcards')}
         />
         <Button
           variante='ghost'

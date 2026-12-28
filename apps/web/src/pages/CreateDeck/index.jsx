@@ -19,7 +19,9 @@ const CreateDeck = () => {
         />
 
         {activeTab === 'details' && (
-          <DeckDetailsForm />
+          <DeckDetailsForm 
+            setActiveTab={setActiveTab}
+          />
         )}
 
         {activeTab === 'flashcards' && (

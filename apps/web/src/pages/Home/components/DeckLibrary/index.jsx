@@ -44,7 +44,7 @@ const DeckLibrary = ({ decks, loadStatus, loadError, selectedSubject, searchTerm
 
               <div className='flashcards-info'>
                 <span>
-                  {`${formatTwoDigits(deck.flashcardCount)} FLASHCARDS`}
+                  {`${formatTwoDigits(deck.flashcardCount)} CARDS`}
                 </span>
                 <p>Estudar</p>
               </div>
