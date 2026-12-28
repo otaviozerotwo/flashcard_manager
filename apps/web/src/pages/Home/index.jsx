@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import Header from '../../components/Header';
+import HomeHeader from './components/HomeHeader';
 import DeckFilter from './components/DeckFilter';
 import DeckLibrary from './components/DeckLibrary';
 import DeckOverview from './components/DeckOverview';
-import './styles.css';
 import { listDecks } from '../../api/decks';
 import { listFlashcards } from '../../api/flashcards';
+import './styles.css';
 
 const Home = () => {
   const [deckCount, setDeckCount] = useState(null);
@@ -85,7 +85,7 @@ const Home = () => {
 
   return (
     <div className='main-container'>
-      <Header 
+      <HomeHeader 
         value={searchTerm}
         onChange={(event) => setSearchTerm(event.target.value)}
       />

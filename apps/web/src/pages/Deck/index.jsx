@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { getDeckById } from '../../api/decks';
 import { listFlashcards } from '../../api/flashcards';
 import Button from '../../components/Button';
-import DeckHeader from './components/DeckHeader';
+import DeckHeader from '../../components/DeckHeader';
 import DeckName from './components/DeckName';
 import Flashcard from './components/Flashcard';
 import ProgressBar from './components/ProgressBar';
@@ -86,7 +86,7 @@ const Deck = () => {
 
   return (
     <div className='main-container'>
-      <DeckHeader />
+      <DeckHeader linkLabel='Seus decks' />
 
       {deckStatus === 'loading' && (
         <p className='deck-status' role='status'>Carregando deck...</p>

@@ -1,0 +1,40 @@
+.tab-container {
+  margin-top: 27px;
+}
+
+.tab-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  padding-bottom: 13px;
+}
+
+.tab-list-item {
+  padding-bottom: 5px;
+  width: 100%;
+  color: var(--text-secondary);
+  text-align: start;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--border-color);
+  cursor: pointer;
+}
+
+.tab-list-item:focus-visible {
+  outline: 2px solid var(--action-primary);
+  outline-offset: 2px;
+}
+
+.tab-list-item--selected {
+  color: var(--action-primary);
+  font-weight: 500;
+  border-color: var(--action-primary);
+}
+
+@media (min-width: 768px) {
+  .tab-list-item {
+    font-size: 13px;
+  }
+}

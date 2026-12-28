@@ -1,14 +1,13 @@
+import { Link } from 'react-router';
+import Brand from '../Brand';
 import './styles.css';
 
-import { Link } from 'react-router';
-import Brand from '../../../../components/Brand';
-
-const DeckHeader = () => (
+const DeckHeader = ({ linkLabel }) => (
   <header className='deck-header'>
     <Brand />
     <Link className='back-button' to={'/'}>
       <img src="/assets/icons/back-arrow.svg" alt="" />
-      Decks
+      {linkLabel}
     </Link>
   </header>
 );

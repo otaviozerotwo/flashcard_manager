@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import './styles.css';
 
 const Button = ({ 
@@ -6,21 +7,50 @@ const Button = ({
   variante = 'primary',
   size = 'small',
   icon,
-  fullWidth = false, 
-}) => (
-  <button 
-    className={[
-      'button-container',
-      `button-container--${variante}`,
-      `button-container--${size}`,
-      fullWidth && 'button-container--full-width',
-    ].filter(Boolean).join(' ')} 
-    type='button' 
-    onClick={onClick}
-  >
-    {icon && <span className='button-icon' aria-hidden='true'>{icon}</span>}
-    <span className='button-label'>{label}</span>
-  </button>
-);
+  fullWidth = false,
+  to
+}) => {
+  const className = [
+    'button-container',
+    `button-container--${variante}`,
+    `button-container--${size}`,
+    fullWidth && 'button-container--full-width',
+  ]
+    .filter(Boolean)
+    .join(' '); 
+  
+  const content = (
+    <>
+      {icon && (
+        <img 
+          className='button-icon'
+          src={icon} 
+          aria-hidden='true' 
+          alt=''
+        />
+      )}
+      <span className='button-label'>{label}</span>
+    </>
+  );
+  if (to) {
+    return (
+      <Link 
+        to={to}
+        className={className}
+      >
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button 
+      className={className}
+      type='button' 
+      onClick={onClick}
+    >
+      {content}
+    </button>
+  );
+}
 
 export default Button;

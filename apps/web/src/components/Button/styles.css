@@ -23,12 +23,10 @@
 }
 
 .button-icon {
-  height: 19px;
-  font-weight: 500;
+  height: 10px;
 }
 
 .button-label {
-  font-size: 12px;
   font-weight: 600;
 }
 
@@ -50,14 +48,17 @@
 .button-container--small {
   height: 36px;
   width: 124px;
+  font-size: 12px;
 }
 
 .button-container--medium {
   height: 48px;
+  font-size: 13px;
 }
 
 .button-container--large {
   height: 52px;
+  font-size: 14px;
 }
 
 @media (min-width: 768px) {
