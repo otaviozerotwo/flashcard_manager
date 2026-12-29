@@ -7,6 +7,28 @@ import './styles.css';
 
 const CreateDeck = () => {
   const [activeTab, setActiveTab] = useState('details');
+  const [formData, setFormData] = useState({
+    name: '',
+    subject: '',
+    description: '',
+    front: '',
+    back: ''
+  });
+
+  const handleUpdateData = (newData) => {
+    setFormData((prev) => ({ ...prev, ...newData}));
+  };
+
+  const handleNextStep = (deckTabData) => {
+    handleUpdateData(deckTabData);
+    setActiveTab('flashcards');
+  };
+
+  const handleSubmit = async (flashcardTabData) => {
+    const payload = { ...formData, ...flashcardTabData };
+
+    console.log('Sending to backend:', payload);
+  };
 
   return (
     <div className='main-container'>
@@ -20,12 +42,18 @@ const CreateDeck = () => {
 
         {activeTab === 'details' && (
           <DeckDetailsForm 
-            setActiveTab={setActiveTab}
+            initialData={formData}
+            onNext={handleNextStep}
           />
         )}
 
         {activeTab === 'flashcards' && (
-          <AddFlashcardsForm />
+          <AddFlashcardsForm 
+            deckName={formData.name}
+            deckSubject={formData.subject}
+            deckTabData={formData}
+            onSubmit={handleSubmit}
+          />
         )}
       </div>
     </div>

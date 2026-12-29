@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import './styles.css';
 
 const Button = ({ 
+  type = 'button',
   label, 
   onClick,
   variante = 'primary',
@@ -47,7 +48,7 @@ const Button = ({
   return (
     <button 
       className={className}
-      type='button' 
+      type={type}
       onClick={onClick}
     >
       {content}
