@@ -5,7 +5,7 @@ const Button = ({
   type = 'button',
   label, 
   onClick,
-  variante = 'primary',
+  variant = 'primary',
   size = 'small',
   icon,
   fullWidth = false,
@@ -14,7 +14,7 @@ const Button = ({
 }) => {
   const className = [
     'button-container',
-    `button-container--${variante}`,
+    `button-container--${variant}`,
     `button-container--${size}`,
     contentAlign === 'start' && 'button-container--content-start',
     fullWidth && 'button-container--full-width',

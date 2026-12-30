@@ -124,14 +124,14 @@ const Deck = () => {
                 {side === 'Frente' ? (
                   <div className='question-actions'>
                     <Button
-                      variante='primary'
+                      variant='primary'
                       label='Revelar resposta'
                       size='large'
                       fullWidth
                       onClick={handleShowAnswer}
                     />
                     <Button
-                      variante='ghost'
+                      variant='ghost'
                       label='Pular para depois'
                       size='medium'
                       fullWidth
@@ -141,14 +141,14 @@ const Deck = () => {
                 ) : (
                   <div className='answer-actions'>
                     <Button
-                      variante='outline'
+                      variant='outline'
                       label='Errei'
                       size='medium'
                       fullWidth
                       onClick={handleCardAnswer}
                     />
                     <Button
-                      variante='primary'
+                      variant='primary'
                       label='Acertei'
                       size='medium'
                       fullWidth
@@ -169,7 +169,7 @@ const Deck = () => {
 
             <div className='question-actions'>
               <Button
-                variante='primary'
+                variant='primary'
                 label='Revisar deck'
                 size='large'
                 fullWidth
@@ -178,7 +178,7 @@ const Deck = () => {
 
               <Link to={'/'}>
                 <Button
-                  variante='ghost'
+                  variant='ghost'
                   label='Voltar aos decks'
                   size='medium'
                   fullWidth

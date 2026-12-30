@@ -7,7 +7,7 @@ const HomeHeader = ({ value, onChange }) => (
   <header className='header'>
     <Brand />
     <Button 
-      variante='primary'
+      variant='primary'
       label='Novo deck'
       icon='/assets/icons/add-icon.svg'
       size='small'

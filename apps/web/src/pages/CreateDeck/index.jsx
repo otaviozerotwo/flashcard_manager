@@ -2,33 +2,53 @@ import { useState } from 'react';
 import DeckHeader from '../../components/DeckHeader';
 import TabControl from './components/TabControl';
 import DeckDetailsForm from './components/DeckDetailsForm';
-import AddFlashcardsForm from './components/AddFlashcardsForm';
+import FlashcardsStep from './components/FlashcardsStep';
 import './styles.css';
 
 const CreateDeck = () => {
   const [activeTab, setActiveTab] = useState('details');
-  const [formData, setFormData] = useState({
+  const [deck, setDeck] = useState({
     name: '',
     subject: '',
     description: '',
-    front: '',
-    back: ''
   });
+  const [flashcards, setFlashcards] = useState([]);
+  const [detailsCompleted, setDetailsCompleted] = useState(false);
 
-  const handleUpdateData = (newData) => {
-    setFormData((prev) => ({ ...prev, ...newData}));
-  };
+  const updateDeck = (changes) => {
+    setDeck((current) => ({ ...current, ...changes }));
+    setDetailsCompleted(false);
+  }
 
-  const handleNextStep = (deckTabData) => {
-    handleUpdateData(deckTabData);
+  const finishDeck = async (deckData, cards) => {
+    console.log({ deck: deckData, flashcards: cards });
+  }
+
+  const handleContinue = (deckData) => {
+    setDeck(deckData);
+    setDetailsCompleted(true);
     setActiveTab('flashcards');
-  };
+  }
 
-  const handleSubmit = async (flashcardTabData) => {
-    const payload = { ...formData, ...flashcardTabData };
+  const handleAddFlashcard = ({ front, back }) => {
+    setFlashcards((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        front,
+        back,
+      },
+    ]);
+  }
+  
+  const handleCreateEmpty = (deckData) => {
+    setDeck(deckData);
+    return finishDeck(deckData, []);
+  }
 
-    console.log('Sending to backend:', payload);
-  };
+  const handleFinish = () => {
+    return finishDeck(deck, flashcards);
+  }
 
   return (
     <div className='main-container'>
@@ -37,22 +57,30 @@ const CreateDeck = () => {
       <div className='create-deck-container'>
         <TabControl 
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          canOpenFlashcards={detailsCompleted}
+          onTabChange={(tab) => {
+            if (tab === 'details' || detailsCompleted) {
+              setActiveTab(tab);
+            }
+          }}
         />
 
         {activeTab === 'details' && (
           <DeckDetailsForm 
-            initialData={formData}
-            onNext={handleNextStep}
+            deck={deck}
+            onDeckChange={updateDeck}
+            onContinue={handleContinue}
+            onCreateEmpty={handleCreateEmpty}
           />
         )}
 
         {activeTab === 'flashcards' && (
-          <AddFlashcardsForm 
-            deckName={formData.name}
-            deckSubject={formData.subject}
-            deckTabData={formData}
-            onSubmit={handleSubmit}
+          <FlashcardsStep
+            deck={deck}
+            flashcards={flashcards}
+            onBack={() => setActiveTab('details')}
+            onAddFlashcard={handleAddFlashcard}
+            onFinish={handleFinish}
           />
         )}
       </div>

@@ -1,0 +1,31 @@
+.saved-flashcard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-height: 164px;
+  padding: 12px 14px;
+  background: var(--surface-default);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+}
+
+.saved-flashcard-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.saved-flashcard-label {
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.saved-flashcard-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border-color);
+}

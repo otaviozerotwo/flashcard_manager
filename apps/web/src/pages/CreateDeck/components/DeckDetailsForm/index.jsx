@@ -1,29 +1,51 @@
 import { useRef, useState } from 'react';
 import Button from '../../../../components/Button';
 
-const DeckDetailsForm = ({ initialData, onNext }) => {
-  const [name, setName] = useState(initialData.name);
-  const [subject, setSubject] = useState(initialData.subject);
-  const [description, setDescription] = useState(initialData.description);
+const DeckDetailsForm = ({ 
+  deck,
+  onDeckChange,
+  onContinue,
+  onCreateEmpty
+}) => {
   const [errors, setErrors] = useState({});
   const nameRef = useRef(null);
   const subjectRef = useRef(null);
 
-  const handleNext = (e) => {
-    e.preventDefault();
+  const normalizedDeck = {
+    name: deck.name.trim(),
+    subject: deck.subject.trim(),
+    description: deck.description.trim()
+  };
 
+  const validateDeck = () => {
     const nextErrors = {};
-    if (!name.trim()) nextErrors.name = 'O nome é obrigatório.';
-    if (!subject.trim()) nextErrors.subject = 'O tema é obrigatório.';
+
+    if (!normalizedDeck.name) nextErrors.name = 'O nome é obrigatório.';
+    if (!normalizedDeck.subject) nextErrors.subject = 'O tema é obrigatório.';
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      if (nextErrors.name) nameRef.current?.focus();
-      else subjectRef.current?.focus();
-      return;
-    }
 
-    onNext({ name: name.trim(), subject: subject.trim(), description });
+    if (nextErrors.name) {
+      nameRef.current?.focus();
+    } else if (nextErrors.subject) {
+      subjectRef.current?.focus();
+    }
+    
+    return Object.keys(nextErrors).length === 0;
+  }
+
+  const handleContinue = (e) => {
+    e.preventDefault();
+
+    if (!validateDeck()) return;
+
+    onContinue(normalizedDeck);
+  }
+
+  const handleCreateEmpty = () => {
+    if (!validateDeck()) return;
+
+    onCreateEmpty(normalizedDeck);
   }
 
   return (
@@ -32,7 +54,7 @@ const DeckDetailsForm = ({ initialData, onNext }) => {
 
       <p className='form-description'>Defina o nome e o tema. Flashcards podem entrar agora ou depois.</p>
 
-      <form onSubmit={handleNext}>
+      <form onSubmit={handleContinue}>
         <div className='form-field-group'>
           <label htmlFor="deckName">Nome do deck *</label>
           <input 
@@ -40,8 +62,8 @@ const DeckDetailsForm = ({ initialData, onNext }) => {
             name="deckName" 
             id="deckName"
             ref={nameRef}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={deck.name}
+            onChange={(e) => onDeckChange({ name: e.target.value })}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? 'deckName-error' : undefined}
           />
@@ -54,8 +76,8 @@ const DeckDetailsForm = ({ initialData, onNext }) => {
             name="deckSubject" 
             id="deckSubject" 
             ref={subjectRef}
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
+            value={deck.subject}
+            onChange={(e) => onDeckChange({ subject: e.target.value })}
             aria-invalid={Boolean(errors.subject)}
             aria-describedby={errors.subject ? 'deckSubject-error' : undefined}
           />
@@ -66,8 +88,8 @@ const DeckDetailsForm = ({ initialData, onNext }) => {
           <textarea 
             name="deckDescription" 
             id="deckDescription"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            value={deck.description}
+            onChange={(e) => onDeckChange({ description: e.target.value })}
           />
         </div>
         
@@ -76,17 +98,19 @@ const DeckDetailsForm = ({ initialData, onNext }) => {
         <div className='form-button-container'>
           <Button
             type='submit'
-            variante='primary'
+            variant='primary'
             label='Continuar'
             size='large'
             fullWidth
           />
           <Button
-            variante='ghost'
+            type='button'
+            variant='ghost'
             label='Criar deck vazio'
             size='medium'
             fullWidth
             contentAlign='start'
+            onClick={handleCreateEmpty}
           />
         </div>
       </form>
