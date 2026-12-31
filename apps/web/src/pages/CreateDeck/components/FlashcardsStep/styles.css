@@ -21,3 +21,9 @@
   color: var(--text-secondary);
   padding-block: 18px;
 }
+
+@media (min-width: 426px) {
+  .later-helper {
+    text-align: start;
+  }
+}

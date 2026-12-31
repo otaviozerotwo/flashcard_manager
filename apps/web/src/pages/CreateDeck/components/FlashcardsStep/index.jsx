@@ -61,16 +61,16 @@ const FlashcardsStep = ({
       />
 
       <p className='count-info'>{count} flashcards na lista</p>
-
-      <Button
-        type='button'
-        variant={finishVariant}
-        size='large'
-        label={finishLabel}
-        onClick={onFinish}
-        fullWidth
-        contentAlign='start'
-      />
+      
+      <div className="form-button-container">
+        <Button
+          type='button'
+          variant={finishVariant}
+          size='large'
+          label={finishLabel}
+          onClick={onFinish}
+        />
+      </div>
 
       {hasSavedFlashcards && (
         <p className='later-helper'>Você poderá adicionar mais cartões depois.</p>

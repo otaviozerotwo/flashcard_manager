@@ -5,7 +5,7 @@ const Button = ({
   type = 'button',
   label, 
   onClick,
-  variant = 'primary',
+  variant,
   size = 'small',
   icon,
   fullWidth = false,
