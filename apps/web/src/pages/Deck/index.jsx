@@ -86,7 +86,9 @@ const Deck = () => {
 
   return (
     <div className='main-container'>
-      <DeckHeader linkLabel='Seus decks' />
+      <DeckHeader 
+        linkLabel='Seus decks' 
+      />
 
       {deckStatus === 'loading' && (
         <p className='deck-status' role='status'>Carregando deck...</p>

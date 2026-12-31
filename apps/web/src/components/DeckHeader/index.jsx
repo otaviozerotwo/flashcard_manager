@@ -2,13 +2,24 @@ import { Link } from 'react-router';
 import Brand from '../Brand';
 import './styles.css';
 
-const DeckHeader = ({ linkLabel }) => (
+const DeckHeader = ({ linkLabel, onBack }) => (
   <header className='deck-header'>
     <Brand />
-    <Link className='back-button' to={'/'}>
-      <img src="/assets/icons/back-arrow.svg" alt="" />
-      {linkLabel}
-    </Link>
+
+    {onBack ? (
+      <button
+        className='back-button back-button--action'
+        type='button'
+        onClick={onBack}
+      >
+        {linkLabel}
+      </button>
+    ) : (
+      <Link className='back-button' to={'/'}>
+        <img src="/assets/icons/back-arrow.svg" alt="" />
+        {linkLabel}
+      </Link>
+    )}
   </header>
 );
 

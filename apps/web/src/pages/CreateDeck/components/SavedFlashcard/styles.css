@@ -29,3 +29,24 @@
   height: 1px;
   background: var(--border-color);
 }
+
+@media (min-width: 768px) {
+  .saved-flashcard {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 16px;
+    min-height: 112px;
+    padding: 14px 18px;
+  }
+
+  .saved-flashcard-side {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .saved-flashcard-divider {
+    align-self: center;
+    width: 1px;
+    height: 76px;
+  }
+}

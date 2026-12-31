@@ -1,11 +1,11 @@
 import Button from '../../../../components/Button';
 import AddFlashcardForm from '../AddFlashcardForm';
 import SavedFlashcard from '../SavedFlashcard';
+import './styles.css';
 
 const FlashcardsStep = ({ 
   deck,
   flashcards,
-  onBack,
   onAddFlashcard,
   onFinish
 }) => {
@@ -28,12 +28,6 @@ const FlashcardsStep = ({
 
   return (
     <div className='form-container'>
-      <Button
-        type='button'
-        variant='ghost'
-        label='Voltar'
-        onClick={onBack}
-      />
       <h2 className='form-title'>{title}</h2>
 
       <p className="form-description">{description}</p>
@@ -52,22 +46,35 @@ const FlashcardsStep = ({
         />
       ))}
 
+      {hasSavedFlashcards && (
+        <p className='next-card-info'>PRÓXIMO FLASHCARD</p>
+      )}
+
       <AddFlashcardForm
         buttonLabel={
           hasSavedFlashcards
             ? 'Adicionar outro flashcard'
             : 'Adicionar à lista'
         }
+        buttonVariant={hasSavedFlashcards ? 'outline' : 'primary'}
         onAddFlashcard={onAddFlashcard}
       />
+
+      <p className='count-info'>{count} flashcards na lista</p>
 
       <Button
         type='button'
         variant={finishVariant}
+        size='large'
         label={finishLabel}
         onClick={onFinish}
         fullWidth
+        contentAlign='start'
       />
+
+      {hasSavedFlashcards && (
+        <p className='later-helper'>Você poderá adicionar mais cartões depois.</p>
+      )}
     </div>
   );
 };

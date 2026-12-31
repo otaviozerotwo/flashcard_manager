@@ -16,3 +16,10 @@
   font-weight: 600;
   color: var(--action-primary);
 }
+
+.back-button--action {
+  font-family: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}

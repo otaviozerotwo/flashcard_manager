@@ -1,0 +1,22 @@
+.flashcard-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.flashcard-fields .form-field-group {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.flashcard-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .flashcard-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}

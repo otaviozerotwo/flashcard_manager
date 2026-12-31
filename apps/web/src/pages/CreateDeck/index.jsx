@@ -52,7 +52,14 @@ const CreateDeck = () => {
 
   return (
     <div className='main-container'>
-      <DeckHeader linkLabel='Seus decks' />
+      <DeckHeader 
+        linkLabel={activeTab === 'flashcard' ? 'Voltar' : 'Seus decks'}
+        onBack={
+          activeTab === 'flashcard'
+            ? () => setActiveTab('details')
+            : undefined 
+        }
+      />
 
       <div className='create-deck-container'>
         <TabControl 

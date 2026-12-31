@@ -38,6 +38,7 @@
 .button-container--outline {
   color: var(--text-primary);
   background-color: var(--surface-default);
+  border: 1px solid var(--border-color);
 }
 
 .button-container--ghost {

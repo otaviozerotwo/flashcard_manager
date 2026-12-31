@@ -1,0 +1,23 @@
+.count-info,
+.later-helper {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.count-info {
+  font-family: var(--mono);
+  margin-bottom: 50px;
+}
+
+.later-helper {
+  text-align: center;
+  padding-block: 16px;
+}
+
+.next-card-info {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding-block: 18px;
+}
