@@ -17,6 +17,7 @@ const CreateDeck = () => {
   const [flashcards, setFlashcards] = useState([]);
   const [detailsCompleted, setDetailsCompleted] = useState(false);
   const [createdDeck, setCreatedDeck] = useState(null);
+  const canGoBackToDetails = !createdDeck && activeTab === 'flashcards';
 
   const updateDeck = (changes) => {
     setDeck((current) => ({ ...current, ...changes }));
@@ -72,12 +73,8 @@ const CreateDeck = () => {
   return (
     <div className='main-container'>
       <DeckHeader 
-        linkLabel={activeTab === 'flashcards' ? 'Voltar' : 'Seus decks'}
-        onBack={
-          activeTab === 'flashcards'
-            ? () => setActiveTab('details')
-            : undefined 
-        }
+        linkLabel={canGoBackToDetails ? 'Voltar' : 'Seus decks'}
+        onBack={canGoBackToDetails ? () => setActiveTab('details') : undefined}
       />
 
       <div className='create-deck-container'>
