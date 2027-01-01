@@ -69,6 +69,7 @@ const FlashcardsStep = ({
           size='large'
           label={finishLabel}
           onClick={onFinish}
+          contentAlign={hasSavedFlashcards ? 'center' : 'start'}
         />
       </div>
 
