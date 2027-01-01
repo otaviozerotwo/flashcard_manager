@@ -12,6 +12,7 @@ const DeckHeader = ({ linkLabel, onBack }) => (
         type='button'
         onClick={onBack}
       >
+        <img src="/assets/icons/back-arrow.svg" alt="" />
         {linkLabel}
       </button>
     ) : (

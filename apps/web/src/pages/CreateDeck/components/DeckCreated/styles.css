@@ -1,0 +1,43 @@
+.deck-created-container {
+  margin-top: 174px;
+
+  h2 {
+    font-size: 32px;
+    font-weight: 600;
+  }
+  
+  p {
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+}
+
+.deck-created-divider {
+  margin-top: 54px;
+  margin-bottom: 32px;
+  height: 1px;
+  width: 100%;
+  background-color: var(--border-color);
+}
+
+.deck-created-button-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 426px) {
+  .deck-created-button-gap {
+    gap: 20px;
+  }
+  
+  .deck-created-button-gap .button-container--large {
+    width: 230px;
+  }
+
+  .deck-created-button-gap .button-container--small {
+    width: 230px;
+    justify-content: flex-start;
+  }
+}
