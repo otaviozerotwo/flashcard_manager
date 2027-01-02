@@ -27,8 +27,6 @@ const CreateDeck = () => {
   const finishDeck = async (deckData, cards) => {
     const savedDeck = await createDeck({ ...deckData, flashcards: cards });
 
-    console.log(deckData, cards)
-
     setCreatedDeck(savedDeck);
   }
 

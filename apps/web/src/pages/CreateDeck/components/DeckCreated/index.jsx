@@ -3,7 +3,7 @@ import './styles.css';
 
 const DeckCreated = ({ deckName, onCreateAnother }) => (
   <div className='deck-created-container'>
-    <h2 className>Deck criado</h2>
+    <h2>Deck criado</h2>
     <p>{`"${deckName}" já está na sua biblioteca.`}</p>
 
     <div className='deck-created-divider' aria-hidden='true' />
